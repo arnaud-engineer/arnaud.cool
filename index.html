@@ -9,8 +9,44 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
 		<!-- CSS -->
 		<link rel="stylesheet" href="style.css" />
+		<style>
+			/* BnF Access books: same baseline as the radio, contained inside the shelf. */
+			main #myOffice #bnf-access {
+				position: absolute;
+				top: 29%;
+				left: 90.2%;
+				height: 12%;
+				width: auto;
+				z-index: 10;
+				cursor: url("rsrc/cursors/cursor-zoom.png"), zoom-in;
+				transform-origin: center;
+				transition: all .3s ease;
+			}
+			main #myOffice #bnf-access:hover {
+				transform: scale(1.05);
+				opacity: .8;
+			}
+			main #myOffice #bnf-access:active {
+				transform: scale(1.1);
+				opacity: .6;
+			}
+			body.night main #myOffice #bnf-access {
+				filter: brightness(.3);
+			}
+		</style>
 		<!-- JavaScript (ORDER : https://support.freshmarketer.com/support/solutions/articles/50000001426-synchronous-and-asynchronous-script-execution )-->
 		<script src="script.js"></script>
+		<script>
+			lSite.push(new Site(
+				"bnf-access",
+				"bnf-access",
+				"BnF Access",
+				"https://bnfaccess.fr/bnf-access-icon.svg",
+				"<p>Un raccourci simple vers les ressources numériques accessibles à distance avec un compte BnF.</p><p>BnF Access rassemble les bases, journaux, revues, livres et autres ressources dans une interface plus directe et personnalisable.</p>",
+				"/img",
+				"https://bnfaccess.fr"
+			));
+		</script>
 	</head>
 
 	<body>
@@ -41,6 +77,19 @@
 
 				<img id="shelf" src="rsrc/img/shelf.svg"/>
 					<img id="radio" src="rsrc/img/radio.svg" onclick="playPause();"/>
+					<svg id="bnf-access" onclick="displayFrame(this, 'bnf-access');" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-label="BnF Access">
+						<g fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+							<path fill="#b66d58" d="M42 84 C43 77 47 72 53 70 L120 66 C124 67 126 71 126 76 L127 268 C126 273 123 276 118 276 L51 278 C46 277 43 274 43 269 Z"/>
+							<path fill="#e8dec8" d="M53 70 L113 67 C119 67 122 70 122 74 L59 78 C56 77 54 75 53 70 Z"/>
+							<path d="M59 78 L59 268"/><path d="M66 78 C79 76 95 76 109 75"/><path d="M68 86 C81 84 95 84 109 83"/><path d="M55 260 C73 259 96 259 115 258"/>
+							<path fill="#d1b36a" d="M124 112 C125 106 128 103 133 101 L211 98 C216 99 219 102 219 107 L219 270 C218 274 215 276 211 276 L132 277 C128 276 125 273 125 269 Z"/>
+							<path fill="#eee3ca" d="M134 101 L204 99 C210 99 214 101 215 105 L141 109 C138 108 136 106 134 101 Z"/>
+							<path d="M141 109 L141 267"/><path d="M147 109 C163 107 182 107 201 106"/><path d="M148 117 C166 115 184 115 201 114"/><path d="M138 261 C158 260 184 260 206 259"/>
+							<path fill="#657d88" d="M217 139 C218 134 221 130 225 129 L303 126 C308 127 311 130 311 135 L311 270 C310 274 307 276 303 276 L225 277 C221 276 218 273 218 269 Z"/>
+							<path fill="#e7dcc4" d="M226 129 L296 127 C302 127 306 129 307 133 L233 137 C230 136 228 134 226 129 Z"/>
+							<path d="M233 137 L233 268"/><path d="M240 137 C256 135 276 135 293 134"/><path d="M240 145 C258 143 277 143 294 142"/><path d="M230 261 C251 260 277 260 299 259"/>
+						</g>
+					</svg>
 					<img id="vega" src="rsrc/img/vega.svg" onclick="catPurring();"/>
 
 				<!-- DESK -->
@@ -119,6 +168,7 @@
 							<li><a href="https://arnaud.engineer" target="_blank">arnaud.engineer</a></li>
 							<li><a href="https://truesiz.es" target="_blank">truesiz.es</a></li>
 							<li><a href="https://jolitube.com" target="_blank">JoliTube</a></li>
+							<li><a href="https://bnfaccess.fr" target="_blank">BnF Access</a></li>
 						</ul>
 					</div>
 
