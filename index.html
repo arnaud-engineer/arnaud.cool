@@ -39,6 +39,22 @@
 				"<p>Vous aimez bien ce que je fais et vous voulez m’offrir un café ? C’est par là que ça se passe.</p>",
 				"/img", "https://ko-fi.com/arnaudcool"
 			));
+
+			document.addEventListener('DOMContentLoaded', () => {
+				const canvas = document.getElementById('myPics');
+				const context = canvas.getContext('2d');
+
+				function resizeNotepadCanvas() {
+					const rect = canvas.getBoundingClientRect();
+					const dpr = window.devicePixelRatio || 1;
+					canvas.width = Math.round(rect.width * dpr);
+					canvas.height = Math.round(rect.height * dpr);
+					context.setTransform(dpr, 0, 0, dpr, 0, 0);
+				}
+
+				resizeNotepadCanvas();
+				window.addEventListener('resize', resizeNotepadCanvas);
+			});
 		</script>
 	</head>
 	<body>
