@@ -26,6 +26,18 @@
 			main #myOffice img#kofi-cup:active { transform: scale(1.1); opacity: .6; }
 			body.night main #myOffice img#kofi-cup { filter: brightness(.3); }
 			#content-logo[src="rsrc/img/logos/kofi.svg"] { max-width: 25%; }
+
+			main #myOffice #christmas-tree {
+				position: absolute; top: 46.5%; left: 39%; height: 14%; z-index: 12;
+				padding: 0; border: 0; background: transparent;
+				cursor: url("rsrc/cursors/cursor-zoom.png"), zoom-in;
+				transition: transform .3s ease;
+			}
+			main #myOffice #christmas-tree img { position: static; display: block; height: 100%; width: auto; }
+			main #myOffice #christmas-tree:hover { transform: scale(1.05); }
+			main #myOffice #christmas-tree:focus-visible { outline: 2px dashed #332822; outline-offset: 3px; }
+			body.night main #myOffice #christmas-tree { filter: brightness(.6); }
+			#content-logo[src="rsrc/img/christmas-tree.svg"] { height: min(92px, 16vh); width: auto; }
 		</style>
 		<script src="script.js"></script>
 		<script>
@@ -35,12 +47,46 @@
 				"/img", "https://bnfaccess.fr"
 			));
 			lSite.push(new Site(
-				"kofi", "kofi", "mon Ko-fi", "rsrc/img/logos/kofi.svg",
+				"kofi", "kofi-cup", "mon Ko-fi", "rsrc/img/logos/kofi.svg",
 				"<p>Vous aimez bien ce que je fais et vous voulez m’offrir un café ? C’est par là que ça se passe.</p>",
 				"/img", "https://ko-fi.com/arnaudcool"
 			));
 
+			function isAdventSeason(now = new Date()) {
+				const parisDate = new Intl.DateTimeFormat("en-GB", {
+					timeZone: "Europe/Paris", year: "numeric", month: "numeric", day: "numeric"
+				});
+				const { year, month, day } = Object.fromEntries(
+					parisDate.formatToParts(now).map(({ type, value }) => [type, Number(value)])
+				);
+				if (month === 1) return day <= 6;
+
+				// The first Sunday of Advent always falls between November 27 and December 3.
+				const decemberThird = new Date(Date.UTC(year, 11, 3));
+				const firstSunday = Date.UTC(year, 11, 3 - decemberThird.getUTCDay());
+				return Date.UTC(year, month - 1, day) >= firstSunday;
+			}
+
+			const showAdventTree = isAdventSeason();
+			if (showAdventTree) {
+				const calendarUrl = "https://avent.arnaud.cool/";
+				lSite.push(new Site(
+					"advent", "christmas-tree", "le calendrier de l’Avent VHS", "rsrc/img/christmas-tree.svg",
+					"<p>Un vieux téléviseur, un magnétoscope et 24 tiroirs. Ouvre le tiroir du jour, colle un sticker magique sur la VHS, puis glisse-la dans le lecteur.</p>",
+					"/img", calendarUrl
+				));
+				document.addEventListener('keydown', (event) => {
+					const frame = document.getElementById('link-presentation');
+					const link = document.getElementById('content-link');
+					if (event.key === 'Escape' && frame.classList.contains('displayed') && link.href === calendarUrl) {
+						hideFrame(frame, 'advent');
+					}
+				});
+			}
+
 			document.addEventListener('DOMContentLoaded', () => {
+				document.getElementById('christmas-tree').hidden = !showAdventTree;
+
 				const canvas = document.getElementById('myPics');
 				const context = canvas.getContext('2d');
 
@@ -76,6 +122,9 @@
 					</svg>
 					<img id="vega" src="rsrc/img/vega.svg" onclick="catPurring();"/>
 				<img id="desk" src="rsrc/img/desk.svg"/>
+					<button id="christmas-tree" type="button" aria-label="Calendrier de l’Avent VHS" onclick="displayFrame(this, 'advent');" hidden>
+						<img src="rsrc/img/christmas-tree.svg" width="106" height="158" alt=""/>
+					</button>
 					<img id="keyboard" src="rsrc/img/keyboard.svg"/>
 					<img id="mouse" src="rsrc/img/mouse.svg" onclick="getStupidCursor();"/>
 					<img id="monitor" src="rsrc/img/monitor.svg" />

@@ -5,7 +5,8 @@
 	@font-face {
 		font-family: 'arnaud-cool';
 		src: url(rsrc/fonts/arnaud-cool.eot);
-		src: url(rsrc/fonts/arnaud-cool.eot?#iefix) format('embedded-opentype'),
+		src: url(rsrc/fonts/arnaud-cool-revised.woff2) format('woff2'),
+			url(rsrc/fonts/arnaud-cool.eot?#iefix) format('embedded-opentype'),
 			url(rsrc/fonts/arnaud-cool.svg#arnaud-cool) format('svg'),
 			url(rsrc/fonts/arnaud-cool.ttf) format('truetype'),
 			url(rsrc/fonts/arnaud-cool.woff) format('woff'),

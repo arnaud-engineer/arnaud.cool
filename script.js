@@ -119,6 +119,7 @@
 			document.getElementById("link-presentation").classList.add("displayed");
 			origin.setAttribute("onclick", "hideFrame(this, '" + site + "');");
 			document.getElementById("link-presentation-background").setAttribute("onclick", "hideFrame(this, '" + site + "');");
+			if (site === "advent") document.getElementById("content-link").focus({ preventScroll: true });
 		}
 
 		function hideFrame(origin, site)
@@ -135,6 +136,7 @@
 			for(let i=0 ; i < lSite.length ; i++) {
 				document.getElementById(lSite[i].object).setAttribute("onclick", "displayFrame(this, '" + lSite[i].id + "');");
 			}
+			if (site === "advent") document.getElementById("christmas-tree").focus({ preventScroll: true });
 		}
 
 
