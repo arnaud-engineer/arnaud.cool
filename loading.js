@@ -1,6 +1,14 @@
 (() => {
 	if (window !== window.top) return;
 
+	// Prepare the connection without making the desk wait for the radio.
+	if (!new URLSearchParams(location.search).has("monitor")) {
+		const connection = document.createElement("link");
+		connection.rel = "preconnect";
+		connection.href = "https://www.youtube.com";
+		document.head.append(connection);
+	}
+
 	const loader = document.getElementById("desk-loading");
 	const canvas = loader.querySelector("canvas");
 	const ink = canvas.getContext("2d");

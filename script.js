@@ -255,30 +255,31 @@
 		 YOUTUBE PLAYER LOADING
 		---------------------------------------- */
 
-    //YouTube player required variables
-    var player;
-    var tag;
-    var firstScriptTag;
-    var num;
+    // YouTube accepts these videos individually when the playlist ID fails on HTTP previews.
+    const previewRadioTracks = [
+        "65HkE_8wSSs", "v1K4EAXe2oo", "Sh0qn2SvQ20", "WF34N4gJAKE", "wTL0t_HHkZI",
+        "QxSIXfYkJVA", "8kIcRg9yfg4", "g6t8g6ka4W0", "NJ8ENV0fFkg", "BUIzq-HcNPA"
+    ];
+    const radioPlaylist = location.protocol === "http:" ? previewRadioTracks : {
+        listType: "playlist",
+        list: "PLEJ0pOW0FHeE3D-6R_NE-UPF7z48Etdai",
+        index: 0
+    };
+    let player;
+    let radioApiScript;
 
-
-        // FUNCTION TO CALL FOR PLAYER INITIALISATION
         function initYT()
         {
-            if (tag) return;
-        	try
-        	{
-        		// SRC : https://developers.google.com/youtube/iframe_api_reference#Getting_Started
+            if (radioApiScript) return;
 
-	            // Loading of the IFrame Player API code (asynchronous)
-	            tag = document.createElement('script');
-
-	            tag.src = "https://www.youtube.com/iframe_api";
-	            firstScriptTag = document.getElementsByTagName('script')[0];
-	            firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-        	}
-        	catch(e) { console.log(e);}
+            radioApiScript = document.createElement("script");
+            radioApiScript.src = "https://www.youtube.com/iframe_api";
+            radioApiScript.addEventListener("error", () => {
+                radioApiScript.remove();
+                radioApiScript = undefined;
+                stopRadioRequest();
+            }, { once: true });
+            document.head.append(radioApiScript);
         }
 
         // CALL THE YOUTUBE API TO GET A PLAYER
@@ -287,15 +288,16 @@
         	try
         	{
         		// Instanciation of the player
+	            const preview = Array.isArray(radioPlaylist);
 	            player = new YT.Player('player', {
+	                videoId: preview ? radioPlaylist[0] : undefined,
 	                height: '100%',
 	                width: '100%',
 	                playerVars: {
-	                    listType: 'playlist',
-	                    list: 'PLEJ0pOW0FHeE3D-6R_NE-UPF7z48Etdai', // PL_CgzUyArZLHJQvhs_Q1kF5UcFIfoo4fN
-	                    index: 0,
+	                    ...(preview ? { playlist: radioPlaylist.slice(1).join(",") } : radioPlaylist),
 	                    autoplay: 0,
-	                    //encrypted-media,
+	                    playsinline: 1,
+	                    origin: location.origin
 	                },
 	                events: {
 	                    onReady: onRadioReady,
@@ -316,7 +318,8 @@
         function onRadioReady(event)
         {
             radioReady = true;
-            if (radioRequested) event.target.playVideo();
+            if (radioRequested) event.target.loadPlaylist(radioPlaylist);
+            else if (!event.target.getPlaylist()?.length) event.target.cuePlaylist(radioPlaylist);
         }
 
         function onRadioStateChange(event)
@@ -359,8 +362,12 @@
                 if (radioReady) player.pauseVideo();
             } else {
                 radioRequested = true;
-                if (radioReady) player.playVideo();
-                else initYT();
+                if (!radioReady) {
+                    initYT();
+                    return;
+                }
+                if (player.getPlaylist()?.length) player.playVideo();
+                else player.loadPlaylist(radioPlaylist);
             }
         }
 
