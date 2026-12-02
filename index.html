@@ -175,6 +175,7 @@
 					<img draggable="false" id="keyboard" src="/rsrc/img/keyboard.svg"/>
 					<div id="mouse" class="stationary-outline vector-outline" style="--outline-image: url('/rsrc/img/mouse-outline.svg')" onclick="getStupidCursor();"><img draggable="false" src="/rsrc/img/mouse.svg"/></div>
 					<img draggable="false" id="monitor" src="/rsrc/img/monitor.svg" />
+					<button id="brick-sheep" type="button" aria-label="Faire bondir le mouton" data-translate="sheep" data-translate-attribute="aria-label"><img draggable="false" src="/rsrc/img/brick-sheep.svg" alt=""></button>
 						<iframe hidden title="Bureau reflété dans le moniteur" data-translate="monitor" data-translate-attribute="title" id="monitor-display"></iframe>
 						<div id="monitor-background"></div>
 						<div id="monitor-foot-light" aria-hidden="true"></div>
@@ -256,7 +257,21 @@
 					</div>
 				</div>
 			</div>
+			<section id="sheep-counter" aria-labelledby="sheep-counter-title" hidden>
+				<div class="sheep-counter-bar">
+					<h2 id="sheep-counter-title" data-translate="sheepCounter">Compteur de moutons</h2>
+					<button type="button" class="sheep-counter-close" aria-label="Fermer le compteur" data-translate="closeSheepCounter" data-translate-attribute="aria-label">×</button>
+				</div>
+				<output>0</output>
+			</section>
 		</main>
+		<dialog id="sheep-nap" aria-labelledby="sheep-nap-title">
+			<p data-translate="sheepNapIntro">Le monde peut attendre</p>
+			<h2 id="sheep-nap-title" data-translate="sheepNapTitle">une petite sieste ?</h2>
+			<output id="sheep-nap-time" role="timer" aria-live="off">24:00</output>
+			<button id="sheep-nap-return" type="button" data-translate="sheepNapReturn">revenir à la dure réalité</button>
+		</dialog>
+		<button id="sheep-alarm-stop" type="button" data-translate="sheepAlarmStop" hidden>arrêter le réveil</button>
 		<div id="hiddenMedia"><div id="ytPlayerContainer"><div id="player"></div></div><audio id="cat-purring" preload="none"><source src="/rsrc/sounds/cat_purring.mp3" type="audio/mpeg"></audio></div>
 		<script src="/translations.js"></script>
 		<script src="/language.js"></script>

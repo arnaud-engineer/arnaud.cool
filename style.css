@@ -25,7 +25,7 @@
 	header > div,
 	#myOffice > :is(#desk, #shelf, #monitor, #monitor-background, #animated_macbook, #sticker, #switch,
 		#work-backpack, #tarzanne, #kofi-cup, #radio, #bnf-access, #vega-position,
-		#notepad, #notepad-tool, #ruler, #keyboard, #mouse, #christmas-tree, #language-tin)
+		#notepad, #notepad-tool, #ruler, #keyboard, #mouse, #christmas-tree, #language-tin, #brick-sheep)
 ) {
 	animation: desk-zone var(--draw-duration, 590ms) var(--draw-delay, 0ms) both;
 }
@@ -37,7 +37,7 @@
 .desk-is-drawing :is(#shelf, #work-backpack, #tarzanne, #kofi-cup) { --draw-delay: 340ms; }
 .desk-is-drawing :is(#vega-position, #radio, #bnf-access) { --draw-delay: 525ms; }
 .desk-is-drawing :is(header > div, #notepad, #myPics, #notepad-tool, #ruler) { --draw-delay: 610ms; }
-.desk-is-drawing :is(#keyboard, #mouse, #christmas-tree, #language-tin) { --draw-delay: 710ms; }
+.desk-is-drawing :is(#keyboard, #mouse, #christmas-tree, #language-tin, #brick-sheep) { --draw-delay: 710ms; }
 
 /* Reveal the ink during the notepad's colour pass, after its outline. */
 .desk-is-drawing #myPics {
@@ -336,33 +336,33 @@
 			:root[lang="en"] #language-choice::after { transform: translateX(100%); }
 
 			@media (max-width: 480px) {
-				#menu-button { flex: 0 0 min(var(--headerHeight), 56px); }
-				#menu-button img { object-fit: contain; }
+				:root:not(.monitor-view) #menu-button { flex: 0 0 min(var(--headerHeight), 56px); }
+				:root:not(.monitor-view) #menu-button img { object-fit: contain; }
 
-				header h1 {
+				:root:not(.monitor-view) header h1 {
 					flex: 0 1 174px;
 					min-width: 0;
 					align-self: center;
 				}
 
-				header h1 a { display: block; }
+				:root:not(.monitor-view) header h1 a { display: block; }
 
-				header h1 a img {
+				:root:not(.monitor-view) header h1 a img {
 					width: 100%;
 					height: auto;
 					margin: 0;
 				}
 
-				#language-choice:not([hidden]) { margin-inline-end: 8px; }
+				:root:not(.monitor-view) #language-choice:not([hidden]) { margin-inline-end: 8px; }
 
-				#language-choice button {
+				:root:not(.monitor-view) #language-choice button {
 					width: 44px;
 					height: 44px;
 					padding: 0;
 				}
 
-				#language-choice button img { width: 25px; }
-				#language-choice button span { display: none; }
+				:root:not(.monitor-view) #language-choice button img { width: 25px; }
+				:root:not(.monitor-view) #language-choice button span { display: none; }
 			}
 
 
@@ -668,6 +668,31 @@
 				.night main #myOffice img#monitor
 				{ filter: brightness(60%); }
 
+			#myOffice #brick-sheep {
+				position: absolute;
+				top: 53.8%;
+				left: 50.3%;
+				height: 5.7%;
+				aspect-ratio: 106 / 93;
+				z-index: 18;
+				padding: 0;
+				border: 0;
+				background: transparent;
+				cursor: var(--pointerCursor);
+				touch-action: manipulation;
+			}
+
+			#myOffice #brick-sheep img {
+				position: static;
+				display: block;
+				width: 100%;
+				height: 100%;
+				transform-origin: 50% 91%;
+				pointer-events: none;
+			}
+
+			body.night #myOffice #brick-sheep img { filter: brightness(.63); }
+
 				#monitor-foot-light {
 					display: none;
 					position: absolute;
@@ -711,6 +736,7 @@
 					pointer-events: none;
 				}
 
+
 				#monitor-background {
 					position: absolute;
 					top: 15.2%; left: 35.9%;
@@ -741,7 +767,7 @@
 					display: none;
 					position: absolute;
 					inset: 0;
-					z-index: 13;
+					z-index: 18;
 					pointer-events: none;
 					mix-blend-mode: color-dodge;
 					/* Match the drawn top of the desk, excluding its front edge and legs. */
@@ -1326,4 +1352,142 @@ main #myOffice #language-tin img {
 	#language-choice button span,
 	#language-choice::after,
 	.language-tin-turn { transition: none; }
+}
+
+.monitor-view #sheep-counter:not([hidden]) {
+	position: fixed;
+	top: 65%;
+	left: 48%;
+	z-index: 101;
+	width: 34%;
+	aspect-ratio: 200 / 82;
+	display: grid;
+	grid-template-rows: 29% 1fr;
+	color: #151413;
+	background: url("rsrc/img/sheep-counter-frame.svg") center / 100% 100% no-repeat;
+	text-align: center;
+	pointer-events: none;
+}
+
+.sheep-counter-bar {
+	display: flex;
+	align-items: stretch;
+}
+
+#sheep-counter h2 {
+	flex: 1;
+	padding: .3em .16em;
+	font-size: 2.45vw;
+	line-height: 1;
+	cursor: var(--grabCursor);
+	user-select: none;
+	touch-action: none;
+}
+
+#monitor-display.sheep-counter-open { pointer-events: none; }
+
+.sheep-counter-close {
+	flex: 0 0 9.5%;
+	border: 0;
+	padding: 0;
+	font: inherit;
+	color: transparent;
+	background: transparent;
+	cursor: var(--pointerCursor);
+}
+
+#sheep-counter output {
+	align-self: center;
+	min-width: 0;
+	padding: .08em .12em;
+	font-size: 7vw;
+	line-height: 1.15;
+	overflow-wrap: anywhere;
+}
+
+body.night #sheep-counter:not([hidden]) { filter: brightness(.75); }
+
+:root:not(.monitor-view) body::before,
+:root:not(.monitor-view) body::after {
+	content: "";
+	position: fixed;
+	inset-inline: 0;
+	z-index: 2147483647;
+	height: var(--sheep-eyelid-height, 0%);
+	background: #000;
+	pointer-events: none;
+	clip-path: polygon(0 0, 100% 0, 100% 100%, 87% 86%, 70% 74%,
+		50% 68%, 30% 74%, 13% 86%, 0 100%);
+	transition: height 320ms ease-out;
+}
+
+:root:not(.monitor-view) body::before { top: 0; }
+:root:not(.monitor-view) body::after { bottom: 0; transform: scaleY(-1); }
+:root.sheep-asleep body::before,
+:root.sheep-asleep body::after {
+	pointer-events: auto;
+	transition-duration: 110ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root:not(.monitor-view) body::before,
+	:root:not(.monitor-view) body::after { transition: none; }
+}
+
+#sheep-nap[open] {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	max-height: none;
+	padding: clamp(20px, 5vw, 56px);
+	border: 0;
+	display: grid;
+	grid-template-rows: 1fr auto auto auto 1fr auto;
+	justify-items: center;
+	gap: clamp(8px, 2.5vh, 24px);
+	background: #000;
+	color: #e9e4cd;
+	text-align: center;
+	overflow-y: auto;
+}
+
+#sheep-nap::backdrop { background: #000; }
+#sheep-nap p { grid-row: 2; font-size: clamp(16px, 3vw, 24px); color: #b4ad99; }
+#sheep-nap h2 { font-size: clamp(28px, 6vw, 54px); }
+#sheep-nap output { font-size: clamp(56px, 15vw, 108px); line-height: 1; }
+
+#sheep-nap-return {
+	grid-row: 6;
+	padding: .65em .9em;
+	border: 0;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 50' preserveAspectRatio='none'%3E%3Cpath d='M8 4 Q43 2 89 4 T162 3 Q190 2 212 5 Q216 6 216 12 Q214 24 217 40 Q216 46 209 46 Q178 48 142 46 T69 47 Q35 45 9 47 Q3 46 4 41 Q6 27 3 12 Q2 6 8 4Z' fill='%231b1a16' stroke='%23b4ad99' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+	color: inherit;
+	font: inherit;
+	font-size: clamp(16px, 3vw, 22px);
+	cursor: var(--pointerCursor);
+}
+
+#sheep-alarm-stop {
+	position: fixed;
+	z-index: 2147483646;
+	inset-inline: 0;
+	bottom: max(1.25rem, env(safe-area-inset-bottom));
+	width: min(31rem, calc(100% - 2rem));
+	margin-inline: auto;
+	padding: .55em .8em;
+	border: 4px solid #141412;
+	border-radius: 2% 4% 2% 5% / 5% 2% 5% 2%;
+	background: #b8212d;
+	color: #fffbea;
+	font: inherit;
+	font-size: clamp(1.4rem, 5vw, 2.4rem);
+	font-weight: 700;
+	cursor: var(--pointerCursor);
+}
+
+#sheep-alarm-stop:focus-visible {
+	outline: 3px dashed #141412;
+	outline-offset: 3px;
 }

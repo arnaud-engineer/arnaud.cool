@@ -484,12 +484,24 @@ document.addEventListener('DOMContentLoaded', function(event)
 	{
 		pointerFrame = undefined;
 		const { target, clientX, clientY } = pendingPointer;
-		const cursorSource = monitorCursorSource(target);
 		if (target.ownerDocument !== document) {
-			moveMonitorCursor(cursorPlacement(clientX, clientY, monitor.clientWidth, monitor.clientHeight, cursor), cursorSource);
+			moveMonitorCursor(cursorPlacement(clientX, clientY, monitor.clientWidth, monitor.clientHeight, cursor), monitorCursorSource(target));
 			return;
 		}
 
+		const placements = monitorPointerPlacements(pendingPointer);
+		const [point] = placements;
+		const counter = sheepCounterOpen && monitor.contentDocument?.getElementById("sheep-counter");
+		const bounds = counter && !counter.hidden ? counter.getBoundingClientRect() : null;
+		const overCounter = point && bounds && point.x >= bounds.left && point.x < bounds.right &&
+			point.y >= bounds.top && point.y < bounds.bottom;
+		const cursorSource = sheepCounterGesture?.moving || overCounter
+			? new URL("/rsrc/cursors/cursor-default.png", document.baseURI).href
+			: monitorCursorSource(target);
+		for (const placement of placements) moveMonitorCursor(placement, cursorSource);
+	}
+
+	function monitorPointerPlacements({ target, clientX, clientY }) {
 		const object = target.closest("#myOffice [id], header [id]");
 		const source = object?.getBoundingClientRect();
 		const page = document.documentElement;
@@ -521,15 +533,140 @@ document.addEventListener('DOMContentLoaded', function(event)
 			}
 		}
 
-		// Read all frame geometry before updating any cursor.
-		for (const placement of placements) moveMonitorCursor(placement, cursorSource);
+		return placements;
 	}
 
-	document.addEventListener("mousemove", queueMonitorPointer);
+	document.addEventListener("mousemove", event => {
+		if (!sheepCounterGesture) queueMonitorPointer(event);
+	});
 
 	const jacquouille = document.getElementById("jacquouille");
 	const bubble = document.getElementById("bulle");
 	const menu = document.getElementById("menu");
+
+	const sheepPerNap = 10;
+	let sheepJumps = 0;
+	let sheepAsleep = false;
+	let sheepCounterOpen = false;
+	let sheepCounterPosition;
+	let sheepCounterGesture;
+	let suppressCounterClick = false;
+
+	function syncSheepCounter() {
+		monitor.classList.toggle("sheep-counter-open", sheepCounterOpen);
+		for (let frame = monitor; frame && !frame.hidden;) {
+			const room = frame.contentDocument;
+			const counter = room?.getElementById("sheep-counter");
+			if (counter) {
+				counter.hidden = !sheepCounterOpen;
+				if (sheepCounterOpen) {
+					counter.querySelector("output").value = String(sheepJumps);
+					const view = room.defaultView;
+					if (sheepCounterPosition) {
+						counter.style.left = sheepCounterPosition.x * Math.max(0, view.innerWidth - counter.offsetWidth) + "px";
+						counter.style.top = sheepCounterPosition.y * Math.max(0, view.innerHeight - counter.offsetHeight) + "px";
+					}
+				}
+			}
+			frame = room?.getElementById("monitor-display");
+		}
+	}
+
+	function sheepCounterPointer(event) {
+		const target = document.elementFromPoint(event.clientX, event.clientY);
+		if (!target) return;
+		const [point] = monitorPointerPlacements({ target, clientX: event.clientX, clientY: event.clientY });
+		if (point) return { ...point, target, clientX: event.clientX, clientY: event.clientY };
+	}
+
+	function sheepCounterHit(point, counter) {
+		for (const control of counter.querySelectorAll("h2, button")) {
+			const bounds = control.getBoundingClientRect();
+			if (point.x >= bounds.left && point.x < bounds.right && point.y >= bounds.top && point.y < bounds.bottom) {
+				return control.tagName === "BUTTON" ? "close" : "move";
+			}
+		}
+	}
+
+	if (monitorDepth === 0) {
+		document.addEventListener("pointerdown", event => {
+			if (event.button !== 0 || sheepCounterGesture) return;
+			suppressCounterClick = false;
+			if (!sheepCounterOpen || sheepAsleep || menu.classList.contains("displayed") ||
+				document.getElementById("link-presentation").classList.contains("displayed")) return;
+			// A drawing gesture belongs to the foreground from its first point.
+			if (event.target.closest("#myPics")) return;
+
+			const counter = monitor.contentDocument?.getElementById("sheep-counter");
+			const point = sheepCounterPointer(event);
+			if (!counter || counter.hidden || !point) return;
+			const action = sheepCounterHit(point, counter);
+			if (!action) return;
+
+			const localControl = point.target.closest("button, a[href], [onclick]");
+			if (action === "close" && localControl) return;
+
+			const rect = counter.getBoundingClientRect();
+			sheepCounterGesture = {
+				pointer: event.pointerId, action, x: point.x - rect.left, y: point.y - rect.top,
+				startX: event.clientX, startY: event.clientY, moving: false
+			};
+			if (action === "move" && localControl) return;
+			suppressCounterClick = true;
+			queueMonitorPointer(point);
+			document.documentElement.setPointerCapture(event.pointerId);
+			event.preventDefault();
+			event.stopPropagation();
+		}, true);
+
+		document.addEventListener("pointermove", event => {
+			const gesture = sheepCounterGesture;
+			if (event.pointerId !== gesture?.pointer) return;
+			const point = sheepCounterPointer(event);
+			if (!point) return;
+			queueMonitorPointer(point);
+			if (gesture.action !== "move") return;
+			if (!gesture.moving) {
+				if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) < 6) return;
+				gesture.moving = true;
+				suppressCounterClick = true;
+				document.documentElement.setPointerCapture(event.pointerId);
+			}
+
+			const counter = monitor.contentDocument?.getElementById("sheep-counter");
+			if (!counter) return;
+			const maxX = Math.max(0, monitor.clientWidth - counter.offsetWidth);
+			const maxY = Math.max(0, monitor.clientHeight - counter.offsetHeight);
+			sheepCounterPosition = {
+				x: maxX ? Math.min(1, Math.max(0, (point.x - gesture.x) / maxX)) : 0,
+				y: maxY ? Math.min(1, Math.max(0, (point.y - gesture.y) / maxY)) : 0
+			};
+			syncSheepCounter();
+		});
+
+		for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+			document.addEventListener(type, event => {
+				if (event.pointerId !== sheepCounterGesture?.pointer) return;
+				const action = sheepCounterGesture.action;
+				sheepCounterGesture = undefined;
+				const point = sheepCounterPointer(event);
+				if (point) queueMonitorPointer(point);
+				if (type !== "pointerup" || action !== "close") return;
+				const counter = monitor.contentDocument?.getElementById("sheep-counter");
+				if (!counter || !point || sheepCounterHit(point, counter) !== "close") return;
+				sheepCounterOpen = false;
+				syncSheepCounter();
+			});
+		}
+
+		document.addEventListener("click", event => {
+			if (!suppressCounterClick || event.detail === 0) return;
+			suppressCounterClick = false;
+			event.preventDefault();
+			event.stopPropagation();
+		}, true);
+		window.addEventListener("resize", syncSheepCounter);
+	}
 
 	function syncMonitorScene()
 	{
@@ -568,6 +705,7 @@ document.addEventListener('DOMContentLoaded', function(event)
 
 	monitor.addEventListener("load", () => {
 		syncMonitorScene();
+		if (monitorDepth === 0) syncSheepCounter();
 		if (hoveredObjectId) syncMonitorHover();
 		const theme = document.documentElement.style;
 		if (theme.getPropertyValue("--defaultCursor"))
@@ -950,6 +1088,156 @@ document.addEventListener('DOMContentLoaded', function(event)
 
 
 
+
+	const sheepButton = document.getElementById("brick-sheep");
+	if (monitorDepth) sheepButton.tabIndex = -1;
+	else sheepButton.addEventListener("click", hopSheep);
+
+	let sheepAudio;
+	let sheepJumping = false;
+
+	function playSheepClack() {
+		if (sheepAudio?.state !== "running") return;
+		const noise = sheepAudio.createBuffer(1, Math.round(sheepAudio.sampleRate * .027), sheepAudio.sampleRate);
+		const samples = noise.getChannelData(0);
+		for (let i = 0; i < samples.length; i++) {
+			samples[i] = (2 * Math.random() - 1) * (1 - i / samples.length) ** 3;
+		}
+		const click = sheepAudio.createBufferSource();
+		const filter = sheepAudio.createBiquadFilter();
+		const volume = sheepAudio.createGain();
+		click.buffer = noise;
+		filter.type = "bandpass";
+		filter.frequency.value = 1370;
+		filter.Q.value = .8;
+		volume.gain.value = .27;
+		click.connect(filter).connect(volume).connect(sheepAudio.destination);
+		click.start();
+	}
+
+	function updateSheepEyelids() {
+		const cycleProgress = sheepJumps % sheepPerNap;
+		const eyelidHeight = sheepAsleep ? 80 : Math.max(0, cycleProgress - 3) * 5;
+		document.documentElement.style.setProperty("--sheep-eyelid-height", eyelidHeight + "%");
+		document.documentElement.classList.toggle("sheep-asleep", sheepAsleep);
+	}
+
+	const sheepNap = document.getElementById("sheep-nap");
+	const sheepNapTime = document.getElementById("sheep-nap-time");
+	const sheepAlarmStop = document.getElementById("sheep-alarm-stop");
+	let sheepNapInterval;
+	let sheepAlarmSource;
+	let sheepAlarmBuffer;
+
+	function loadSheepAlarm() {
+		return fetch("/rsrc/sounds/retro-alarm.mp3")
+			.then(response => {
+				if (!response.ok) throw new Error("Could not load the nap alarm");
+				return response.arrayBuffer();
+			})
+			.then(bytes => sheepAudio.decodeAudioData(bytes))
+			.catch(() => null);
+	}
+
+	async function ringSheepAlarm() {
+		sheepAlarmStop.hidden = false;
+		sheepAlarmStop.focus();
+		if (!sheepAudio) return;
+
+		const buffer = await sheepAlarmBuffer ?? await loadSheepAlarm();
+		if (!buffer || sheepAlarmStop.hidden) return;
+		sheepAlarmSource = sheepAudio.createBufferSource();
+		sheepAlarmSource.buffer = buffer;
+		sheepAlarmSource.loop = true;
+		sheepAlarmSource.connect(sheepAudio.destination);
+		sheepAlarmSource.start();
+		if (sheepAudio.state !== "running") sheepAudio.resume().catch(() => {});
+	}
+
+	sheepAlarmStop.addEventListener("click", () => {
+		sheepAlarmSource?.stop();
+		sheepAlarmSource?.disconnect();
+		sheepAlarmSource = undefined;
+		sheepAlarmStop.hidden = true;
+		sheepButton.focus();
+	});
+
+	function startSheepNap() {
+		if (sheepAudio) sheepAlarmBuffer = loadSheepAlarm();
+		const closureDuration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 110;
+		setTimeout(() => {
+			const deadline = Date.now() + 24 * 60 * 1000;
+			function updateNapTime() {
+				const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+				sheepNapTime.value = String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+				if (seconds === 0) {
+					clearInterval(sheepNapInterval);
+					sheepNap.close();
+					ringSheepAlarm();
+				}
+			}
+			updateNapTime();
+			sheepNap.showModal();
+			sheepNapInterval = setInterval(updateNapTime, 250);
+		}, closureDuration);
+	}
+
+	sheepNap.querySelector("button").addEventListener("click", () => sheepNap.close());
+	sheepNap.addEventListener("cancel", event => event.preventDefault());
+	sheepNap.addEventListener("close", () => {
+		clearInterval(sheepNapInterval);
+		sheepAsleep = false;
+		updateSheepEyelids();
+		syncSheepCounter();
+	});
+
+	function countSheepLanding() {
+		sheepJumps++;
+		sheepAsleep = sheepJumps % sheepPerNap === 0;
+		updateSheepEyelids();
+		syncSheepCounter();
+		playSheepClack();
+		if (sheepAsleep) startSheepNap();
+	}
+
+	async function hopSheep() {
+		if (sheepJumping || sheepAsleep || !sheepAlarmStop.hidden) return;
+		sheepCounterOpen = true;
+		syncSheepCounter();
+		const Audio = window.AudioContext || window.webkitAudioContext;
+		if (Audio) {
+			sheepAudio ??= new Audio();
+			if (sheepAudio.state === "suspended") sheepAudio.resume().catch(() => {});
+		}
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			countSheepLanding();
+			return;
+		}
+
+		const sheep = [sheepButton.firstElementChild];
+		for (const replica of monitorNotepads()) {
+			const image = replica.ownerDocument.querySelector("#brick-sheep img");
+			if (image) sheep.push(image);
+		}
+		sheepJumping = true;
+		try {
+			const jumps = sheep.map(image => image.animate([
+				{ transform: "translateY(0) rotate(0)", easing: "cubic-bezier(.15,.55,.35,1)" },
+				{ transform: "translateY(-21%) rotate(-9deg)", offset: .45, easing: "cubic-bezier(.45,0,.8,.42)" },
+				{ transform: "translateY(0) rotate(2deg)" }
+			], { duration: 300 }));
+			await jumps[0].finished;
+			countSheepLanding();
+			const landings = sheep.map(image => image.animate([
+				{ transform: "rotate(2deg)" },
+				{ transform: "rotate(-1.5deg)", offset: .45 },
+				{ transform: "rotate(0)" }
+			], { duration: 105, easing: "ease-out" }));
+			await landings[0].finished;
+		} finally {
+			sheepJumping = false;
+		}
+	}
 
 	if (monitorDepth === 0) window.addEventListener("load", initYT, { once: true });
 

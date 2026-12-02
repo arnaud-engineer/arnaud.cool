@@ -1,5 +1,8 @@
 (() => {
-	if (window !== window.top) return;
+	if (window !== window.top) {
+		if (new URLSearchParams(location.search).has("monitor")) document.documentElement.classList.add("monitor-view");
+		return;
+	}
 
 	// Prepare the connection without making the desk wait for the radio.
 	if (!new URLSearchParams(location.search).has("monitor")) {

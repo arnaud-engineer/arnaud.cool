@@ -1,4 +1,11 @@
 const english = {
+	sheep: "Make the sheep hop",
+	sheepCounter: "Sheep counter",
+	closeSheepCounter: "Close the counter",
+	sheepNapIntro: "The world can wait",
+	sheepNapTitle: "A little nap?",
+	sheepAlarmStop: "stop the alarm",
+	sheepNapReturn: "Back to harsh reality",
 	notepadTool: "Notepad eraser mode",
 	language: "Language",
 	about: "About",
