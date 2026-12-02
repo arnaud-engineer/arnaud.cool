@@ -9,7 +9,6 @@
 		class AppData
 		{
 			constructor() {
-				this.lightOn = true;
 				this.isCatPurring = false;
 				this.isMenuOn = false;
 				this.alreadyPickedCursors = [];
@@ -40,7 +39,7 @@
 				"arnaud-engineer",
 				"work-backpack",
 				"arnaud.engineer",
-				"rsrc/img/logos/arnaud-engineer.svg",
+				"/rsrc/img/logos/arnaud-engineer.svg",
 				"<p>besoin d'un développeur web ? d'un ingénieur informatique \"touche à tout\" ? d'un profil technique mais \"pas que\" ?</p><p>Alors, n'hésite pas à visiter mon site pro, où tu trouvereras mon CV et ma carte de visite.</p>",
 				"/img",
 				"https://arnaud.engineer"
@@ -49,7 +48,7 @@
 				"truesizes",
 				"ruler",
 				"truesiz.es",
-				"rsrc/img/logos/truesizes.svg",
+				"/rsrc/img/logos/truesizes.svg",
 				"<p>Ça donne quoi déjà 25cm x 17cm ?</p><p>Mon frère m'a un jour fait la réflexion qu'il était dommage de ne pas pouvoir afficher la vrai taille d'un objet sur les sites de e-commerce. et pour cause, les langages web ne sont absolument pas conçus pour ça.</p><p>truesiz.es est une tentative de lui offir cet outil (et aux autres), grâce à des fonctionnalités expérimentales de calibration automatique. Au besoin, il y a aussi un outil de calibration manuelle (à l'aide d'un objet ou en sélectionnant une taille d'écran).</p>",
 				"/img",
 				"https://truesiz.es"
@@ -58,7 +57,7 @@
 				"jolitube",
 				"macbook",
 				"JoliTube",
-				"rsrc/img/logos/jolitube.svg",
+				"/rsrc/img/logos/jolitube.svg",
 				"<p>\"La télévision, pour ceux qui préfèrent youtube\"</p><p>auprès de mes amis, j'ai souvent la réputation d'etre celui qui va ramener des vidéos bizarres qui sortent de nulle part. En effet, depuis quinze ans, j'ai beaucoup (trop ?) exploré les tréfonds de youtube, dailymotion, vimeo, ...</p><p>jolitube est un florilège de mon historique, avec aussi bien des choses connues que des étrangetées à 200 vues. Le tout, organisé en une cinquantaine de chaînes thématiques pour toutes les envies : films, séries, comédie, musique, ambiance, curiosités ...<p>enfin, c'est aussi un moyen de me persuader que je n'ai pas trop perdu mon temps ... en faisant perdre celui des autres !</p>",
 				"/img",
 				"https://jolitube.com"
@@ -92,6 +91,7 @@
 	{
 		document.getElementById("menu").classList.toggle("displayed", open);
 		app.isMenuOn = open;
+		if (!languageParams.has("monitor")) languageChoice.inert = !open;
 		document.querySelector("main").style.overflow = open ? "hidden" : "auto";
 	}
 
@@ -102,12 +102,10 @@
 
 		function displayFrame(origin, site)
 		{
-			turnOffLight();
 			for(let i=0 ; i < lSite.length ; i++) {
 				if(site === lSite[i].id) {
-					document.getElementById("content-description").innerHTML = lSite[i].description;
+					renderSiteText(lSite[i]);
 					document.getElementById("content-link").setAttribute("href" , lSite[i].link);
-					document.getElementById("content-link").innerHTML = "Visiter " + lSite[i].name;
 					document.getElementById("content-logo").setAttribute("src" , lSite[i].logo);
 					document.getElementById("content-logo").alt = site === "bnf-access" ? "BnF Access × EasyBnF" : "";
 					document.getElementById("content-logo").style.display = "block";
@@ -123,12 +121,11 @@
 
 		function hideFrame(origin, site)
 		{
-			if(app.lightOn === true)
-				turnOnLight();
-			
+
 			document.getElementById("link-presentation").classList.remove("displayed");
 			document.getElementById("content-description").innerHTML = "";
-			document.getElementById("content-link").innerHTML = "";
+			document.getElementById("content-link").textContent = "";
+			document.getElementById("content-link").removeAttribute("href");
 			document.getElementById("content-logo").setAttribute("src" , "");
 			document.getElementById("content-logo").style.display = "none";
 
@@ -147,15 +144,14 @@
 		{
 			turnOnLight();
 			jacquouilleAnimation();
-			app.lightOn = true;
 		}
 
 			function turnOnLight()
 			{
 				document.getElementsByTagName('body')[0].classList.remove("night");
-				document.getElementById('bulle').setAttribute("src", "rsrc/img/bulle-jour.svg");
+				document.getElementById('bulle').setAttribute("src", "/rsrc/img/bulle-jour.svg");
 
-				document.getElementById('switch').setAttribute("src", "rsrc/img/switch-on.svg");
+				document.getElementById('switch').setAttribute("src", "/rsrc/img/switch-on.svg");
 				document.getElementById('switch').setAttribute("onclick", "setNightMode();");
 			}
 
@@ -163,15 +159,14 @@
 		{
 			turnOffLight();
 			jacquouilleAnimation();
-			app.lightOn = false;
 		}
 
 			function turnOffLight()
 			{
 				document.getElementsByTagName('body')[0].classList.add("night");
-				document.getElementById('bulle').setAttribute("src", "rsrc/img/bulle-nuit.svg");
+				document.getElementById('bulle').setAttribute("src", "/rsrc/img/bulle-nuit.svg");
 
-				document.getElementById('switch').setAttribute("src", "rsrc/img/switch-off.svg");
+				document.getElementById('switch').setAttribute("src", "/rsrc/img/switch-off.svg");
 				document.getElementById('switch').setAttribute("onclick", "setDayMode();");
 			}
 
@@ -205,7 +200,7 @@
 			app.alreadyPickedCursors.push(i);
 
 			// LINK THE IMAGE
-			const cursorImages = name => "url('rsrc/cursors/" + name + ".png'), url('rsrc/cursors/small/" + name + ".png')";
+			const cursorImages = name => "url('/rsrc/cursors/" + name + ".png'), url('/rsrc/cursors/small/" + name + ".png')";
 			const defaultCursorPath = cursorImages(lStupidCursors[i]) + ", default";
 			const onMouseCursorPath = cursorImages(i === 0 ? "cursor-pointer" : lStupidCursors[i]) + ", pointer";
 
@@ -229,7 +224,7 @@
 			const activeCursor = target.ownerDocument.defaultView.getComputedStyle(target).cursor;
 			const image = activeCursor.match(/^url\(["']?([^)"']+)["']?\)/)?.[1];
 			const fallback = activeCursor === "pointer" ? "cursor-pointer" : "cursor-default";
-			return new URL(image || "rsrc/cursors/" + fallback + ".png", document.baseURI).href;
+			return new URL(image || "/rsrc/cursors/" + fallback + ".png", document.baseURI).href;
 		}
 
 		function syncMonitorCursor(target, cursor = document.getElementById("cursor"))
@@ -537,6 +532,8 @@ document.addEventListener('DOMContentLoaded', function(event)
 		if (!characterInMonitor || !bubbleInMonitor) return;
 
 		screenDocument.documentElement.classList.add("monitor-view");
+		if (screenDocument.documentElement.lang !== document.documentElement.lang)
+			monitor.contentWindow.setDeskLanguage(document.documentElement.lang);
 		screenDocument.body.classList.toggle("night", document.body.classList.contains("night"));
 		const switchInMonitor = screenDocument.getElementById("switch");
 		const lightSwitch = document.getElementById("switch");
@@ -722,11 +719,11 @@ document.addEventListener('DOMContentLoaded', function(event)
 	observeMonitorNotepad();
 
 	if (monitorDepth === 0) {
-		monitor.src = singleReflection ? "?monitor=1&single-reflection" : "?monitor=1";
+		monitor.src = `?monitor=1&lang=${document.documentElement.lang}${singleReflection ? "&single-reflection" : ""}`;
 		monitor.hidden = false;
 	} else if (monitorDepth === 1 && !monitorParams.has("single-reflection")) {
 		// Each level needs a distinct URL for browsers to allow the nested frame.
-		monitor.src = "?monitor=2";
+		monitor.src = `?monitor=2&lang=${document.documentElement.lang}`;
 		monitor.hidden = false;
 	}
 

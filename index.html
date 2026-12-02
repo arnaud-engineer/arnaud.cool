@@ -3,8 +3,10 @@
 	<head>
 		<meta charset="utf-8" />
 		<title>arnaud.cool</title>
-		<meta name="description" content="Explore le bureau d’Arnaud. Clique sur les objets pour découvrir ses projets, de BnF Access à JoliTube.">
+		<meta name="description" content="Explore le bureau d’Arnaud. Clique sur les objets pour découvrir ses projets, de BnF Access à JoliTube." data-translate="description" data-translate-attribute="content">
 		<link rel="canonical" href="https://arnaud.cool/">
+		<link rel="alternate" hreflang="fr" href="https://arnaud.cool/">
+		<link rel="alternate" hreflang="en" href="https://arnaud.cool/en/">
 		<link rel="icon" type="image/png" href="/favicon-96.png" sizes="96x96">
 		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
@@ -14,15 +16,15 @@
 		<meta property="og:site_name" content="arnaud.cool">
 		<meta property="og:url" content="https://arnaud.cool/">
 		<meta property="og:title" content="arnaud.cool">
-		<meta property="og:description" content="Explore le bureau d’Arnaud. Clique sur les objets pour découvrir ses projets, de BnF Access à JoliTube.">
+		<meta property="og:description" content="Explore le bureau d’Arnaud. Clique sur les objets pour découvrir ses projets, de BnF Access à JoliTube." data-translate="description" data-translate-attribute="content">
 		<meta property="og:image" content="https://arnaud.cool/rsrc/img/arnaud-cool-partage.jpg">
 		<meta property="og:image:type" content="image/jpeg">
 		<meta property="og:image:width" content="1200">
 		<meta property="og:image:height" content="630">
-		<meta property="og:image:alt" content="Le bureau dessiné d’Arnaud, avec le logo arnaud.cool sur le moniteur et un chat sur l’étagère.">
+		<meta property="og:image:alt" content="Le bureau dessiné d’Arnaud, avec le logo arnaud.cool sur le moniteur et un chat sur l’étagère." data-translate="imageDescription" data-translate-attribute="content">
 		<meta name="twitter:card" content="summary_large_image">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-		<link rel="stylesheet" href="style.css" />
+		<link rel="stylesheet" href="/style.css" />
 		<style>
 			/* Shelf composition tweak for BnF Access. */
 			main #myOffice img#radio { top: 24.7%; left: 77.8%; width: 10.2%; height: 16.2%; }
@@ -31,7 +33,7 @@
 				cursor: var(--zoomCursor);
 			}
 			body.night main #myOffice #bnf-access > img { filter: brightness(.3); }
-			#content-logo[src="rsrc/img/logos/bnf-access.svg"] { width: 272px; max-width: 90%; height: auto; }
+			#content-logo[src="/rsrc/img/logos/bnf-access.svg"] { width: 272px; max-width: 90%; height: auto; }
 
 			/* Ko-fi espresso cup, continuing the bottle -> shot-glass diagonal. */
 			main #myOffice #kofi-cup {
@@ -39,7 +41,7 @@
 				cursor: var(--zoomCursor);
 			}
 			body.night main #myOffice #kofi-cup > img { filter: brightness(.3); }
-			#content-logo[src="rsrc/img/logos/kofi.svg"] { max-width: 25%; }
+			#content-logo[src="/rsrc/img/logos/kofi.svg"] { max-width: 25%; }
 
 			main #myOffice #christmas-tree {
 				position: absolute; top: 46.5%; left: 39%; height: 14%; z-index: 14;
@@ -53,7 +55,7 @@
 			main #myOffice #christmas-tree::before {
 				content: "";
 				position: absolute; inset: 0;
-				background: url("rsrc/img/christmas-tree-outline.svg") center / contain no-repeat;
+				background: url("/rsrc/img/christmas-tree-outline.svg") center / contain no-repeat;
 				z-index: -1;
 				transform: scale(1.05);
 				pointer-events: none;
@@ -70,15 +72,15 @@
 			body.night main #myOffice #christmas-tree::before { filter: brightness(.65) sepia(.17); }
 			body.night main #myOffice #christmas-tree img { filter: brightness(.6); }
 			body.night main #myOffice:has(> #monitor-display:not([hidden])) > #christmas-tree img { filter: brightness(.87); }
-			#content-logo[src="rsrc/img/christmas-tree.svg"] { height: min(92px, 16vh); width: auto; }
+			#content-logo[src="/rsrc/img/christmas-tree.svg"] { height: min(92px, 16vh); width: auto; }
 		</style>
 
 	</head>
 	<body>
-		<div id="desk-loading" role="status" aria-label="Chargement du bureau" hidden>
+		<div id="desk-loading" role="status" aria-label="Chargement du bureau" data-translate="loading" data-translate-attribute="aria-label" hidden>
 			<canvas width="132" height="132" aria-hidden="true"></canvas>
 		</div>
-		<script src="loading.js"></script>
+		<script src="/loading.js"></script>
 		<svg width="0" height="0" aria-hidden="true" style="position: absolute">
 			<defs>
 				<filter id="desk-ink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
@@ -130,47 +132,50 @@
 				</filter>
 			</defs>
 		</svg>
-		<header><div><button id="menu-button"><img draggable="false" src="rsrc/img/hamburger-button.svg" onclick="menuOnOff();"/></button><h1><a href="#" draggable="false" id="home-link"><img draggable="false" src="rsrc/img/arnaud-cool-logo.svg" id="site-logo"/></a></h1></div></header>
+		<header><div><button id="menu-button" aria-label="Menu"><img draggable="false" src="/rsrc/img/hamburger-button.svg" onclick="menuOnOff();"/></button><h1><a href="#" draggable="false" id="home-link"><img draggable="false" src="/rsrc/img/arnaud-cool-logo.svg" id="site-logo" alt="arnaud.cool"/></a></h1><div id="language-choice" role="group" aria-label="Langue" data-translate="language" data-translate-attribute="aria-label" hidden inert>
+					<button type="button" lang="fr" aria-label="Français" aria-pressed="true"><img src="/rsrc/img/flag-fr.svg" alt="" draggable="false"><span>FR</span></button>
+					<button type="button" lang="en" aria-label="English" aria-pressed="false"><img src="/rsrc/img/flag-en.svg" alt="" draggable="false"><span>EN</span></button>
+				</div></div></header>
 		<main>
 			<div id="myOffice">
 				<noscript>JavaScript is currently disabled on your browser, to enhanced your browsing experience you should activate it : <a href="https://www.enable-javascript.com">see how</a></noscript>
-				<button id="work-backpack" type="button" aria-label="Découvrir arnaud.engineer" onclick="displayFrame(this, 'arnaud-engineer');">
+				<button id="work-backpack" type="button" aria-label="Découvrir arnaud.engineer" data-translate="backpack" data-translate-attribute="aria-label" onclick="displayFrame(this, 'arnaud-engineer');">
 					<svg viewBox="22 0 236 330" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">
-						<use href="rsrc/img/work-backpack.svg#wall-hooks"/>
+						<use href="/rsrc/img/work-backpack.svg#wall-hooks"/>
 						<g class="work-backpack-outline" aria-hidden="true">
 							<g transform="translate(140 51.15) scale(1.05) translate(-140 -51.15)">
-								<use href="rsrc/img/work-backpack.svg#carry-straps"/>
-								<use href="rsrc/img/work-backpack.svg#backpack-shell"/>
+								<use href="/rsrc/img/work-backpack.svg#carry-straps"/>
+								<use href="/rsrc/img/work-backpack.svg#backpack-shell"/>
 							</g>
-							<use href="rsrc/img/work-backpack.svg#carry-grip"/>
+							<use href="/rsrc/img/work-backpack.svg#carry-grip"/>
 						</g>
 						<g class="work-backpack-silhouette">
 							<g class="work-backpack-body">
-								<use href="rsrc/img/work-backpack.svg#carry-straps"/>
-								<use href="rsrc/img/work-backpack.svg#backpack-shell"/>
+								<use href="/rsrc/img/work-backpack.svg#carry-straps"/>
+								<use href="/rsrc/img/work-backpack.svg#backpack-shell"/>
 							</g>
-							<use href="rsrc/img/work-backpack.svg#carry-grip"/>
+							<use href="/rsrc/img/work-backpack.svg#carry-grip"/>
 						</g>
-						<use href="rsrc/img/work-backpack.svg#hook-returns"/>
+						<use href="/rsrc/img/work-backpack.svg#hook-returns"/>
 					</svg>
 				</button>
-				<img draggable="false" id="switch" src="rsrc/img/switch-on.svg" onclick="setNightMode();"/>
-				<div id="sticker" class="stationary-outline" style="--outline-image: url('rsrc/img/sticker.svg')" onclick="window.open('https://github.com/arnaud-engineer');"><img draggable="false" src="rsrc/img/sticker.svg"/></div>
-				<img draggable="false" id="shelf" src="rsrc/img/shelf.svg"/>
-					<img draggable="false" id="radio" src="rsrc/img/radio.svg" onclick="playPause();"/>
-					<div id="bnf-access" class="stationary-outline" style="--outline-image: url('rsrc/img/bnf-access-books.svg')" onclick="displayFrame(this, 'bnf-access');"><img draggable="false" src="rsrc/img/bnf-access-books.svg" alt="BnF Access"/></div>
+				<img draggable="false" id="switch" src="/rsrc/img/switch-on.svg" onclick="setNightMode();"/>
+				<div id="sticker" class="stationary-outline" style="--outline-image: url('/rsrc/img/sticker.svg')" onclick="window.open('https://github.com/arnaud-engineer');"><img draggable="false" src="/rsrc/img/sticker.svg"/></div>
+				<img draggable="false" id="shelf" src="/rsrc/img/shelf.svg"/>
+					<img draggable="false" id="radio" src="/rsrc/img/radio.svg" onclick="playPause();"/>
+					<div id="bnf-access" class="stationary-outline" style="--outline-image: url('/rsrc/img/bnf-access-books.svg')" onclick="displayFrame(this, 'bnf-access');"><img draggable="false" src="/rsrc/img/bnf-access-books.svg" alt="BnF Access"/></div>
 					<div id="vega-position">
-						<img draggable="false" id="vega" src="rsrc/img/vega.svg" onclick="catPurring();"/>
+						<img draggable="false" id="vega" src="/rsrc/img/vega.svg" onclick="catPurring();"/>
 						<div id="vega-sleep" aria-hidden="true"><span>Z</span><span>Z</span><span>Z</span></div>
 					</div>
-				<img draggable="false" id="desk" src="rsrc/img/desk.svg"/>
-					<button id="christmas-tree" type="button" aria-label="Calendrier de l’Avent VHS" onclick="displayFrame(this, 'advent');" hidden>
-						<img draggable="false" src="rsrc/img/christmas-tree.svg" width="106" height="158" alt=""/>
+				<img draggable="false" id="desk" src="/rsrc/img/desk.svg"/>
+					<button id="christmas-tree" type="button" aria-label="Calendrier de l’Avent VHS" data-translate="advent" data-translate-attribute="aria-label" onclick="displayFrame(this, 'advent');" hidden>
+						<img draggable="false" src="/rsrc/img/christmas-tree.svg" width="106" height="158" alt=""/>
 					</button>
-					<img draggable="false" id="keyboard" src="rsrc/img/keyboard.svg"/>
-					<div id="mouse" class="stationary-outline vector-outline" style="--outline-image: url('rsrc/img/mouse-outline.svg')" onclick="getStupidCursor();"><img draggable="false" src="rsrc/img/mouse.svg"/></div>
-					<img draggable="false" id="monitor" src="rsrc/img/monitor.svg" />
-						<iframe hidden title="screen-display" id="monitor-display"></iframe>
+					<img draggable="false" id="keyboard" src="/rsrc/img/keyboard.svg"/>
+					<div id="mouse" class="stationary-outline vector-outline" style="--outline-image: url('/rsrc/img/mouse-outline.svg')" onclick="getStupidCursor();"><img draggable="false" src="/rsrc/img/mouse.svg"/></div>
+					<img draggable="false" id="monitor" src="/rsrc/img/monitor.svg" />
+						<iframe hidden title="Bureau reflété dans le moniteur" data-translate="monitor" data-translate-attribute="title" id="monitor-display"></iframe>
 						<div id="monitor-background"></div>
 						<div id="monitor-foot-light" aria-hidden="true"></div>
 						<div id="screen-light" aria-hidden="true">
@@ -179,17 +184,17 @@
 							<span class="beam-overlap"></span>
 						</div>
 						<div id="monitor-cursor-layer" aria-hidden="true">
-							<img draggable="false" id="cursor" src="rsrc/cursors/cursor-default.png" />
+							<img draggable="false" id="cursor" src="/rsrc/cursors/cursor-default.png" />
 						</div>
-					<div id="animated_macbook" class="stationary-outline vector-outline" style="--outline-image: url('rsrc/img/macbook-outline.svg')">
+					<div id="animated_macbook" class="stationary-outline vector-outline" style="--outline-image: url('/rsrc/img/macbook-outline.svg')">
 						<div class="macbook-art">
-							<img draggable="false" id="macbook" src="rsrc/img/macbook.svg" onclick="displayFrame(this, 'jolitube');"/>
+							<img draggable="false" id="macbook" src="/rsrc/img/macbook.svg" onclick="displayFrame(this, 'jolitube');"/>
 							<div id="macbook-screen">
-								<video id="jolitube" autoplay loop muted playsinline><source src="rsrc/video/jolitube.mp4" type="video/mp4"></video>
+								<video id="jolitube" autoplay loop muted playsinline><source src="/rsrc/video/jolitube.mp4" type="video/mp4"></video>
 							</div>
 						</div>
 					</div>
-					<img draggable="false" id="notepad" src="rsrc/img/notepad.svg"/><canvas id="myPics" width="100%" height="100%"></canvas>
+					<img draggable="false" id="notepad" src="/rsrc/img/notepad.svg"/><canvas id="myPics" width="100%" height="100%"></canvas>
 					<svg id="ruler" viewBox="0 0 198.77 180.95" onclick="displayFrame(this, 'truesizes');">
 						<defs>
 							<path id="ruler-edge" d="M1.5 150.4 Q14 162 30.1 179.5 C69.4 141.5 106.3 105.1 141.4 70.4 L165 47 Q184 28 197.3 12.8 Q177.8 5.7 157.9 1.6 Q155.9 1.3 153.9 3.6 Q75.5 74 1.5 150.4 Z"/>
@@ -198,58 +203,70 @@
 							<use href="#ruler-edge" stroke="#000" stroke-width="12" vector-effect="non-scaling-stroke"/>
 							<use href="#ruler-edge" fill="var(--hover-outline-light-color, #fff)" stroke="var(--hover-outline-light-color, #fff)" stroke-width="10" vector-effect="non-scaling-stroke"/>
 						</g>
-						<image href="rsrc/img/ruler.svg" width="198.77" height="180.95"/>
+						<image href="/rsrc/img/ruler.svg" width="198.77" height="180.95"/>
 					</svg>
-					<img draggable="false" id="tarzanne" src="rsrc/img/tarzanne.svg"/>
-					<div id="kofi-cup" class="stationary-outline vector-outline" style="--outline-image: url('rsrc/img/kofi-cup-outline.svg')" onclick="displayFrame(this, 'kofi');"><img draggable="false" src="rsrc/img/kofi-cup.svg"/></div>
+					<img draggable="false" id="tarzanne" src="/rsrc/img/tarzanne.svg"/>
+					<button id="language-tin" type="button" aria-label="Read in English" hidden>
+						<span class="language-tin-turn">
+							<img src="/rsrc/img/infusion-verveine.svg" alt="" draggable="false" width="128" height="152">
+							<img src="/rsrc/img/english-tea.svg" alt="" draggable="false" width="128" height="152">
+						</span>
+					</button>
+					<div id="kofi-cup" class="stationary-outline vector-outline" style="--outline-image: url('/rsrc/img/kofi-cup-outline.svg')" onclick="displayFrame(this, 'kofi');"><img draggable="false" src="/rsrc/img/kofi-cup.svg"/></div>
 			</div>
-			<img draggable="false" id="jacquouille" src="rsrc/img/jacquouille.svg"/><img draggable="false" id="bulle" src="rsrc/img/bulle-nuit.svg"/>
+			<img draggable="false" id="jacquouille" src="/rsrc/img/jacquouille.svg"/><img draggable="false" id="bulle" src="/rsrc/img/bulle-nuit.svg"/>
 			<div id="link-presentation"><div id="link-presentation-background"></div><div id="content-frame"><div id="content-frame-text"><img draggable="false" id="content-logo"/><div id="content-description"></div><p><a id="content-link" target="_blank"></a></p></div></div></div>
 			<div id="menu">
-				<div class="full-column"><h1>À propos</h1><p>Salut ! Je m'appelle arnaud, et j'aime bien bricoler des trucs. Je suis ingénieur en informatique "touche à tout", donc ça tourne souvent autour de ça. Mais j'aime aussi beaucoup manger (donc cuisiner), le cinéma "chiant", l'histoire et la philo.</p><p>Ici, tu trouveras mes projets non-commerciaux que je fais parce que c'est cool. Mais tu peux aussi visiter mon <a href="https://arnaud.engineer" target="_blank">site pro</a>. Si tu veux du technique, tu peux directement aller sur mon <a href="https://github.com/arnaud-engineer" target="_blank">github</a>.</p><p>bisou</p></div>
-				<div class="row">
-					<div>
-						<h1>Créations</h1>
-						<ul>
-							<li><a href="https://bnfaccess.fr" target="_blank">BnF Access</a></li>
-							<li><a href="https://jolitube.com" target="_blank">JoliTube</a></li>
-							<li><a href="https://avent.arnaud.cool/" target="_blank" rel="noopener noreferrer">Calendrier de l’Avent VHS</a></li>
-							<li><a href="https://truesiz.es" target="_blank">truesiz.es</a></li>
-						</ul>
-					</div>
-					<div>
-						<h1>Contact</h1>
-						<ul>
-							<li><a href="https://github.com/arnaud-engineer" target="_blank">github</a></li>
-							<li><a href="https://bsky.app/profile/arnaud.cool" target="_blank" rel="noopener noreferrer">Bluesky</a></li>
-							<li><a href="https://mastodon.social/@arnaudPointCool" target="_blank" rel="me noopener noreferrer">Mastodon</a></li>
-							<li><a href="mailto:contact@arnaud.cool" target="_blank">contact@arnaud.cool</a></li>
-						</ul>
-					</div>
-					<div>
-						<h1>Pro</h1>
-						<ul>
-							<li><a href="https://arnaud.engineer" target="_blank">arnaud.engineer</a></li>
-							<li><a href="https://www.linkedin.com/in/nanaud/" target="_blank">LinkedIn</a></li>
-							<li><a href="mailto:contact@arnaud.engineer">contact@arnaud.engineer</a></li>
-						</ul>
+				<div id="menu-text">
+					<div class="menu-text-face">
+						<div class="full-column"><h1 data-translate="about">À propos</h1><p data-translate="intro">Salut ! Je m'appelle arnaud, et j'aime bien bricoler des trucs. Je suis ingénieur en informatique "touche à tout", donc ça tourne souvent autour de ça. Mais j'aime aussi beaucoup manger (donc cuisiner), le cinéma "chiant", l'histoire et la philo.</p><p data-translate="projects">Ici, tu trouveras mes projets non-commerciaux que je fais parce que c'est cool. Mais tu peux aussi visiter mon <a href="https://arnaud.engineer" target="_blank">site pro</a>. Si tu veux du technique, tu peux directement aller sur mon <a href="https://github.com/arnaud-engineer" target="_blank">github</a>.</p><p data-translate="signoff">bisou</p></div>
+						<div class="row">
+							<div>
+								<h1 data-translate="creations">Créations</h1>
+								<ul>
+									<li><a href="https://bnfaccess.fr" target="_blank">BnF Access</a></li>
+									<li><a href="https://jolitube.com" target="_blank">JoliTube</a></li>
+									<li><a href="https://avent.arnaud.cool/" target="_blank" rel="noopener noreferrer" data-translate="advent">Calendrier de l’Avent VHS</a></li>
+									<li><a href="https://truesiz.es" target="_blank">truesiz.es</a></li>
+								</ul>
+							</div>
+							<div>
+								<h1>Contact</h1>
+								<ul>
+									<li><a href="https://github.com/arnaud-engineer" target="_blank">github</a></li>
+									<li><a href="https://bsky.app/profile/arnaud.cool" target="_blank" rel="noopener noreferrer">Bluesky</a></li>
+									<li><a href="https://mastodon.social/@arnaudPointCool" target="_blank" rel="me noopener noreferrer">Mastodon</a></li>
+									<li><a href="mailto:contact@arnaud.cool" target="_blank">contact@arnaud.cool</a></li>
+								</ul>
+							</div>
+							<div>
+								<h1 data-translate="pro">Pro</h1>
+								<ul>
+									<li><a href="https://arnaud.engineer" target="_blank">arnaud.engineer</a></li>
+									<li><a href="https://www.linkedin.com/in/nanaud/" target="_blank">LinkedIn</a></li>
+									<li><a href="mailto:contact@arnaud.engineer">contact@arnaud.engineer</a></li>
+								</ul>
+							</div>
+						</div>
+						<div class="credits">hand crafted by <a href="https://arnaud.engineer">arnaud</a> (code, drawings & font) - <a href="https://github.com/arnaud-engineer/arnaud.cool" target="_blank">sources</a> under mozilla public licence</div>
 					</div>
 				</div>
-				<div class="credits">hand crafted by <a href="https://arnaud.engineer">arnaud</a> (code, drawings & font) - <a href="https://github.com/arnaud-engineer/arnaud.cool" target="_blank">sources</a> under mozilla public licence</div>
 			</div>
 		</main>
-		<div id="hiddenMedia"><div id="ytPlayerContainer"><div id="player"></div></div><audio id="cat-purring" preload="none"><source src="rsrc/sounds/cat_purring.mp3" type="audio/mpeg"></audio></div>
-		<script src="script.js"></script>
+		<div id="hiddenMedia"><div id="ytPlayerContainer"><div id="player"></div></div><audio id="cat-purring" preload="none"><source src="/rsrc/sounds/cat_purring.mp3" type="audio/mpeg"></audio></div>
+		<script src="/translations.js"></script>
+		<script src="/language.js"></script>
+		<script src="/script.js"></script>
 		<script>
 			lSite.push(new Site(
-				"bnf-access", "bnf-access", "BnF Access", "rsrc/img/logos/bnf-access.svg",
+				"bnf-access", "bnf-access", "BnF Access", "/rsrc/img/logos/bnf-access.svg",
 				`<p>BnF Access regroupe les journaux, revues, livres et bases de données accessibles à distance avec un Pass BnF (Bibliothèque nationale de France).</p>
 				<p>À vous Le Monde, Mediapart, Courrier international, Alternatives économiques, la presse quotidienne régionale et le New York Times ! Retrouvez aussi plus de 80 000 ouvrages en libre accès, des concerts sur medici.tv et de la musique sur MusicMe.</p>
 				<p>En bonus, j’ai remis en ligne <a href="https://easybnf.fr/" target="_blank" rel="noopener noreferrer">EasyBnF</a> à son adresse historique. C’est une reprise du site créé par <a href="https://twitter.com/jeremypgn" target="_blank" rel="noopener noreferrer">@jeremypgn</a>. Ce site a permis à de nombreuses personnes de découvrir les ressources en ligne de la BnF (voir cet <a href="https://www.arretsurimages.net/articles/acces-a-la-presse-payante-les-medias-taisent-loffre-de-la-bnf" target="_blank" rel="noopener noreferrer">article d’Arrêt sur images</a>).</p>`,
 				"/img", "https://bnfaccess.fr"
 			));
 			lSite.push(new Site(
-				"kofi", "kofi-cup", "mon Ko-fi", "rsrc/img/logos/kofi.svg",
+				"kofi", "kofi-cup", "mon Ko-fi", "/rsrc/img/logos/kofi.svg",
 				"<p>Vous aimez bien ce que je fais et vous voulez m’offrir un café ? C’est par là que ça se passe.</p>",
 				"/img", "https://ko-fi.com/arnaudcool"
 			));
@@ -273,7 +290,7 @@
 			if (showAdventTree) {
 				const calendarUrl = "https://avent.arnaud.cool/";
 				lSite.push(new Site(
-					"advent", "christmas-tree", "le calendrier de l’Avent VHS", "rsrc/img/christmas-tree.svg",
+					"advent", "christmas-tree", "le calendrier de l’Avent VHS", "/rsrc/img/christmas-tree.svg",
 					"<p>Un vieux téléviseur, un magnétoscope et 24 tiroirs. Ouvre le tiroir du jour, colle un sticker magique sur la VHS, puis glisse-la dans le lecteur.</p>",
 					"/img", calendarUrl
 				));
