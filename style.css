@@ -25,7 +25,7 @@
 	header > div,
 	#myOffice > :is(#desk, #shelf, #monitor, #monitor-background, #animated_macbook, #sticker, #switch,
 		#work-backpack, #tarzanne, #kofi-cup, #radio, #bnf-access, #vega-position,
-		#notepad, #ruler, #keyboard, #mouse, #christmas-tree, #language-tin)
+		#notepad, #notepad-tool, #ruler, #keyboard, #mouse, #christmas-tree, #language-tin)
 ) {
 	animation: desk-zone var(--draw-duration, 590ms) var(--draw-delay, 0ms) both;
 }
@@ -36,8 +36,13 @@
 .desk-is-drawing #animated_macbook { --draw-delay: 230ms; }
 .desk-is-drawing :is(#shelf, #work-backpack, #tarzanne, #kofi-cup) { --draw-delay: 340ms; }
 .desk-is-drawing :is(#vega-position, #radio, #bnf-access) { --draw-delay: 525ms; }
-.desk-is-drawing :is(header > div, #notepad, #ruler) { --draw-delay: 610ms; }
+.desk-is-drawing :is(header > div, #notepad, #myPics, #notepad-tool, #ruler) { --draw-delay: 610ms; }
 .desk-is-drawing :is(#keyboard, #mouse, #christmas-tree, #language-tin) { --draw-delay: 710ms; }
+
+/* Reveal the ink during the notepad's colour pass, after its outline. */
+.desk-is-drawing #myPics {
+	animation: desk-notepad-ink var(--draw-duration, 590ms) var(--draw-delay) both;
+}
 
 .desk-is-drawing :is(#monitor-display, #jolitube) {
 	animation: desk-screen 240ms 1200ms both;
@@ -58,6 +63,11 @@
 		clip-path: polygon(0 0, 100% 0, 100% 100%, 60% 100%, 0 100%);
 		filter: none;
 	}
+}
+
+@keyframes desk-notepad-ink {
+	0%, 51% { clip-path: inset(0 0 100%); }
+	100% { clip-path: inset(0); }
 }
 
 @keyframes desk-screen {
@@ -139,6 +149,7 @@
 			--grabCursor:		url("rsrc/cursors/cursor-grab.png"), url("rsrc/cursors/small/cursor-grab.png"), grab;
 			--zoomCursor:		url("rsrc/cursors/cursor-zoom.png"), url("rsrc/cursors/small/cursor-zoom.png"), zoom-in;
 			--penCursor:		url("rsrc/cursors/cursor-pen.png") 4 4, url("rsrc/cursors/small/cursor-pen.png") 2 2, crosshair;
+			--eraserCursor: url("rsrc/cursors/cursor-eraser.png") 3 6, crosshair;
 			--textCursor: url("rsrc/cursors/cursor-text.svg") 12 12, text;
 			cursor: var(--defaultCursor);
 
@@ -164,6 +175,10 @@
 		#content-description {
 			cursor: var(--textCursor);
 		}
+
+		:root[data-notepad-cursor-preview="pen"] { --notepadPreviewCursor: var(--penCursor); }
+		:root[data-notepad-cursor-preview="eraser"] { --notepadPreviewCursor: var(--eraserCursor); }
+		:root[data-notepad-cursor-preview] :is(body, body *) { cursor: var(--notepadPreviewCursor) !important; }
 
 		body
 		{
@@ -319,6 +334,36 @@
 			}
 
 			:root[lang="en"] #language-choice::after { transform: translateX(100%); }
+
+			@media (max-width: 480px) {
+				#menu-button { flex: 0 0 min(var(--headerHeight), 56px); }
+				#menu-button img { object-fit: contain; }
+
+				header h1 {
+					flex: 0 1 174px;
+					min-width: 0;
+					align-self: center;
+				}
+
+				header h1 a { display: block; }
+
+				header h1 a img {
+					width: 100%;
+					height: auto;
+					margin: 0;
+				}
+
+				#language-choice:not([hidden]) { margin-inline-end: 8px; }
+
+				#language-choice button {
+					width: 44px;
+					height: 44px;
+					padding: 0;
+				}
+
+				#language-choice button img { width: 25px; }
+				#language-choice button span { display: none; }
+			}
 
 
 	/* --------------------------------------------------
@@ -839,6 +884,39 @@
 					cursor: var(--penCursor);
 					touch-action: none;
 				}
+
+				#myPics[data-tool="eraser"] { cursor: var(--eraserCursor); }
+
+			#myOffice #notepad-tool {
+				position: absolute;
+				top: 65%; left: 30.25%; height: 11%; width: 4%;
+				z-index: 12;
+				background: transparent;
+				border: 0;
+				padding: 0;
+				cursor: var(--pointerCursor);
+				touch-action: manipulation;
+			}
+
+			#myOffice #notepad-tool img {
+				position: static;
+				width: 100%;
+				height: 100%;
+				object-fit: contain;
+				pointer-events: none;
+			}
+
+			#myOffice #notepad-tool[aria-pressed="true"] { height: 13.5%; }
+			#myOffice #notepad-tool .notepad-eraser { width: 65%; }
+
+			#notepad-tool[aria-pressed="false"] .notepad-pen,
+			#notepad-tool[aria-pressed="true"] .notepad-eraser { display: none; }
+
+			#myOffice #notepad-tool:is(:hover, .mirrored-hover) img {
+				transform: scale(1.09);
+			}
+
+			body.night #myOffice #notepad-tool img { filter: brightness(.6); }
 
 			main #myOffice img#tarzanne {
 				top: 31%; left: 66%;

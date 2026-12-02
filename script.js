@@ -683,6 +683,148 @@ document.addEventListener('DOMContentLoaded', function(event)
 		videoSource.addEventListener("error", updateVideoMirrors);
 	}
 
+	const notepadToolButton = document.getElementById("notepad-tool");
+	const notepadStorageKey = "arnaud.cool.notepad";
+	let notepadTool = "pen";
+	let notepadDirty = false;
+	let restoringNotepad = false;
+
+	function resizeNotepadCanvas() {
+		const rect = myPics.getBoundingClientRect();
+		if (!rect.width || !rect.height) return;
+		// Keep fine pen strokes in the bitmap even on the smallest reflected screen.
+		const density = Math.max(window.devicePixelRatio || 1, monitorDepth ? 64 / rect.width : 1);
+		const width = Math.round(rect.width * density);
+		const height = Math.round(rect.height * density);
+		if (!width || !height || (myPics.width === width && myPics.height === height)) return;
+
+		const previous = document.createElement("canvas");
+		previous.width = myPics.width;
+		previous.height = myPics.height;
+		previous.getContext("2d").drawImage(myPics, 0, 0);
+		myPics.width = width;
+		myPics.height = height;
+		context.drawImage(previous, 0, 0, width, height);
+		context.setTransform(density, 0, 0, density, 0, 0);
+		queueNotepadSync();
+	}
+
+	function restoreNotepad() {
+		let saved;
+		try {
+			saved = localStorage.getItem(notepadStorageKey);
+		} catch {
+			return; // The notepad still works when storage is disabled.
+		}
+		if (!saved?.startsWith("data:image/png;base64,")) return;
+
+		restoringNotepad = true;
+		const image = new Image();
+		image.onload = () => {
+			context.save();
+			context.resetTransform();
+			context.drawImage(image, 0, 0, myPics.width, myPics.height);
+			context.restore();
+			restoringNotepad = false;
+			queueNotepadSync();
+		};
+		image.onerror = () => { restoringNotepad = false; };
+		image.src = saved;
+	}
+
+	function saveNotepad() {
+		if (!notepadDirty) return;
+		try {
+			localStorage.setItem(notepadStorageKey, myPics.toDataURL("image/png"));
+			notepadDirty = false;
+		} catch {
+			// Leave the current drawing available if storage is full or disabled.
+		}
+	}
+
+	let toolCursorPreview;
+
+	function selectNotepadTool(tool) {
+		notepadTool = tool;
+		myPics.dataset.tool = tool;
+		notepadToolButton.setAttribute("aria-pressed", String(tool === "eraser"));
+		document.documentElement.dataset.notepadCursorPreview = tool;
+		refreshNotepadCursor();
+		clearTimeout(toolCursorPreview);
+		toolCursorPreview = setTimeout(() => {
+			delete document.documentElement.dataset.notepadCursorPreview;
+			refreshNotepadCursor();
+		}, 350);
+		queueNotepadSync();
+	}
+
+	function refreshNotepadCursor() {
+		if (!pendingPointer) return;
+		const { clientX, clientY } = pendingPointer;
+		const target = document.elementFromPoint(clientX, clientY);
+		if (target) queueMonitorPointer({ target, clientX, clientY });
+	}
+
+	let swappingNotepadTool = false;
+
+	async function swapNotepadTool() {
+		if (swappingNotepadTool) return;
+
+		const nextTool = notepadTool === "pen" ? "eraser" : "pen";
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			selectNotepadTool(nextTool);
+			return;
+		}
+
+		const buttons = [notepadToolButton];
+		for (const replica of monitorNotepads()) {
+			const button = replica.ownerDocument.getElementById("notepad-tool");
+			if (button) buttons.push(button);
+		}
+		swappingNotepadTool = true;
+		try {
+			const pickups = buttons.map(button => button.querySelector(".notepad-" + nextTool).animate(
+				[
+					{ transform: "translateY(0) rotate(0deg)", opacity: 1, easing: "ease-out" },
+					{ transform: "translateY(-15px) rotate(-18deg)", opacity: 1, offset: .32, easing: "ease-in-out" },
+					{ transform: "translateY(-20px) rotate(16deg)", opacity: 1, offset: .64, easing: "ease-out" },
+					{ transform: "translateY(-22px) rotate(8deg)", opacity: 1, offset: .75 },
+					{ transform: "translateY(-25px) rotate(1deg)", opacity: 0 }
+				],
+				{ duration: 500, fill: "forwards" }
+			));
+			await pickups[0].finished;
+
+			const restingTool = notepadTool;
+			selectNotepadTool(nextTool);
+			const drops = buttons.map((button, index) => {
+				pickups[index].cancel();
+				button.setAttribute("aria-pressed", String(nextTool === "eraser"));
+				const incoming = button.querySelector(".notepad-" + restingTool);
+				const start = -incoming.getBoundingClientRect().bottom - 8;
+				return incoming.animate(
+					[
+						{ transform: `translateY(${start}px)`, easing: "cubic-bezier(.58, .04, .85, .45)" },
+						{ transform: "translateY(0)", offset: .86, easing: "ease-out" },
+						{ transform: "translateY(-2px)", offset: .94, easing: "ease-in" },
+						{ transform: "translateY(0)" }
+					],
+					{ duration: 440 }
+				);
+			});
+			await drops[0].finished;
+		} finally {
+			swappingNotepadTool = false;
+		}
+	}
+
+	if (monitorDepth === 0) {
+		notepadToolButton.addEventListener("click", swapNotepadTool);
+		window.addEventListener("pagehide", saveNotepad);
+	} else {
+		notepadToolButton.tabIndex = -1;
+	}
+
 	let notepadFrame;
 
 	function queueNotepadSync() {
@@ -694,6 +836,10 @@ document.addEventListener('DOMContentLoaded', function(event)
 		if (!myPics.width || !myPics.height) return;
 		for (const replica of monitorNotepads()) {
 			if (!replica.width || !replica.height) continue;
+			const room = replica.ownerDocument;
+			const button = room.getElementById("notepad-tool");
+			const pressed = notepadToolButton.getAttribute("aria-pressed");
+			if (button && button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
 			const replicaContext = replica.getContext('2d');
 			replicaContext.save();
 			replicaContext.resetTransform();
@@ -722,6 +868,10 @@ document.addEventListener('DOMContentLoaded', function(event)
 		queueNotepadSync();
 	}
 
+	resizeNotepadCanvas();
+	window.addEventListener("resize", resizeNotepadCanvas);
+	if (monitorDepth === 0) restoreNotepad();
+
 	monitor.addEventListener('load', observeMonitorNotepad);
 	observeMonitorNotepad();
 
@@ -736,12 +886,13 @@ document.addEventListener('DOMContentLoaded', function(event)
 
 
 	myPics.addEventListener('pointerdown', event => {
-		if (drawingPointer !== undefined || event.button !== 0) return;
+		if (monitorDepth || restoringNotepad || drawingPointer !== undefined || event.button !== 0) return;
 		const rect = myPics.getBoundingClientRect();
 		x = event.clientX - rect.left;
 		y = event.clientY - rect.top;
 		drawingPointer = event.pointerId;
 		myPics.setPointerCapture(drawingPointer);
+		drawLine(x, y, x, y);
 	});
 
 	function drawToPointer(event) {
@@ -749,13 +900,15 @@ document.addEventListener('DOMContentLoaded', function(event)
 		const rect = myPics.getBoundingClientRect();
 		const nextX = event.clientX - rect.left;
 		const nextY = event.clientY - rect.top;
-		drawLine(context, x, y, nextX, nextY);
+		if (x !== nextX || y !== nextY) drawLine(x, y, nextX, nextY);
 		x = nextX;
 		y = nextY;
 	}
 
 	function clearDrawingPointer(event) {
-		if (event.pointerId === drawingPointer) drawingPointer = undefined;
+		if (event.pointerId !== drawingPointer) return;
+		drawingPointer = undefined;
+		saveNotepad();
 	}
 
 	myPics.addEventListener('pointermove', drawToPointer);
@@ -766,14 +919,24 @@ document.addEventListener('DOMContentLoaded', function(event)
 	myPics.addEventListener('pointercancel', clearDrawingPointer);
 	myPics.addEventListener('lostpointercapture', clearDrawingPointer);
 
-	function drawLine(context, x1, y1, x2, y2) {
+	function drawLine(x1, y1, x2, y2) {
+		const erase = notepadTool === "eraser";
+		const width = erase ? 14 : 2;
+		context.save();
+		context.globalCompositeOperation = erase ? "destination-out" : "source-over";
 		context.beginPath();
-		context.strokeStyle = 'black';
-		context.lineWidth = 2;
-		context.moveTo(x1, y1);
-		context.lineTo(x2, y2);
-		context.stroke();
-		context.closePath();
+		if (x1 === x2 && y1 === y2) {
+			context.arc(x1, y1, width / 2, 0, Math.PI * 2);
+			context.fill();
+		} else {
+			context.lineWidth = width;
+			context.lineCap = "round";
+			context.moveTo(x1, y1);
+			context.lineTo(x2, y2);
+			context.stroke();
+		}
+		context.restore();
+		notepadDirty = true;
 		queueNotepadSync();
 	}
 

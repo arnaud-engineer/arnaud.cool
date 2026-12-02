@@ -1,4 +1,5 @@
 const english = {
+	notepadTool: "Notepad eraser mode",
 	language: "Language",
 	about: "About",
 	intro: 'Hi! I’m arnaud, and I like making stuff. I’m a jack-of-all-trades software engineer, so most of it tends to revolve around computers. I also love eating (and therefore cooking), “boring” films, history and philosophy.',

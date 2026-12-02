@@ -131,7 +131,7 @@
 		const root = document.documentElement;
 		root.classList.add("desk-is-drawing");
 		const animations = document.getAnimations().filter(
-			animation => ["desk-zone", "desk-screen"].includes(animation.animationName)
+			animation => ["desk-zone", "desk-screen", "desk-notepad-ink"].includes(animation.animationName)
 		);
 		const template = document.getElementById("desk-marker-template");
 		const markers = new Map();
