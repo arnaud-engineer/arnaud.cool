@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 0 236 330" role="img" aria-label="L’attaché souple"><g stroke-linecap="round" stroke-linejoin="round"><g id="wall-hooks">
+  <path d="M116 6 Q135 3 160 6 Q165 7 165 12 L164 25 Q163 30 158 30 L118 29 Q113 28 113 23 L113 11 Q114 7 116 6Z" fill="#aaa59c" stroke="#000" stroke-width="2.8"/>
+  <circle cx="122" cy="13" r="2.7" fill="#d1cdc4" stroke="#000" stroke-width="1.5"/>
+  <circle cx="154" cy="13" r="2.7" fill="#d1cdc4" stroke="#000" stroke-width="1.5"/>
+  <path d="M121 12 L123 14 M153 14 L155 12" fill="none" stroke="#000" stroke-width="1.1"/>
+  <g transform="translate(123 0)">
+    <path d="M-5 21 Q0 18 5 21 L5 46 Q5 52 10 53 L10 59 Q-3 59 -5 50Z" fill="#757871" stroke="#000" stroke-width="2.8"/>
+  </g>
+  <g transform="translate(153 0)">
+    <path d="M-5 21 Q0 18 5 21 L5 46 Q5 52 10 53 L10 59 Q-3 59 -5 50Z" fill="#757871" stroke="#000" stroke-width="2.8"/>
+  </g>
+</g>
+<g id="carry-straps">
+<path d="M105 78 C104 66 103 51 110 43 Q115 38 122 38 L124 47 Q117 49 116 59 L117 77 Z" fill="#303437" stroke="#000" stroke-width="3"/>
+  <path d="M163 40 Q173 39 178 47 Q185 56 182 77 L172 76 Q175 60 167 52 L161 49 Z" fill="#303437" stroke="#000" stroke-width="3"/>
+</g>
+<g id="backpack-shell">
+<path d="M198 81 Q232 90 237 130 Q246 204 222 268 L202 268 Q224 211 218 143 Q215 108 190 96 Z" fill="#353339" stroke="#000" stroke-width="3.8"/>
+<path d="M71 83 Q104 65 146 69 Q193 70 212 84 Q228 96 229 125 L234 254 Q235 278 213 290 Q141 301 76 290 Q50 290 48 262 L47 124 Q48 97 71 83 Z" fill="#3c3a40" stroke="#000" stroke-width="4.6"/><path d="M218 97 Q227 102 229 125 L234 254 Q235 278 213 290 L197 289 Q213 271 213 248 Z" fill="#302e33" stroke="#000" stroke-width="3"/><path d="M53 119 Q85 108 128 111 Q175 112 216 122 L213 168 Q210 181 197 187 Q87 192 58 175 Z" fill="#555158" stroke="#000" stroke-width="3.3"/><path d="M60 187 Q128 185 210 190 L213 252 Q211 272 194 278 L78 277 Q61 275 59 258 Z" fill="#49454a" stroke="#000" stroke-width="3"/><path d="M64 203 Q125 200 203 205" fill="none" stroke="#000" stroke-width="2.3"/><g transform="translate(70 203) rotate(-16)"><path d="M0 0 L2 10 L7 11 L7 4 Z" fill="#737473" stroke="#000" stroke-width="2"/><path d="M3 4 l2 3" fill="none" stroke="#000" stroke-width="1.2"/></g><path d="M68 269 Q129 281 201 268" fill="none" stroke="#000" stroke-width="1.8"/><g transform="translate(135 147) scale(1.0)"><path d="M-27 0 C-27-15-16-26-1-26 C15-27 26-15 27-1 C27 14 16 26 1 26 C-15 27-27 15-27 0Z" fill="#969a96" stroke="#000" stroke-width="2.1"/><path d="M-24-5 C-21-19-9-24 2-23 C11-23 18-18 22-11 C8-17-10-14-24-5Z" fill="#b9bcb5"/><path d="M-22 11 C-11 20 9 23 24 6 C21 16 12 23 1 24 C-9 24-18 19-22 11Z" fill="#777d78"/><g transform="translate(-25.38 -25.151441662058613) scale(0.20048977012402242)"><path fill="#000" d="M195.49,50.06h-3.34a15.11,15.11,0,0,0-15.1,15.11h0v7.74a81.34,81.34,0,0,1,0,105.94v7.41a15.1,15.1,0,0,0,15.1,15.1h3.34a15.1,15.1,0,0,0,15.11-15.1h0V65.18a15.12,15.12,0,0,0-15.1-15.12Z" transform="translate(-1.03 0.9)"/><path fill="#000" d="M159.52,145.44a48.53,48.53,0,1,1,1.95-34.06H86.92A12.63,12.63,0,0,0,74.28,124v1.32A12.63,12.63,0,0,0,86.92,138h82v0h21a75.52,75.52,0,1,0-1.59,7.51Z" transform="translate(-1.03 0.9)"/></g></g>
+</g>
+<g id="carry-grip">
+<path d="M111 42 Q112 37 121 36 C133 34 150 33 163 35 Q172 36 174 42 L173 47 Q171 51 165 51 C149 50 133 51 119 53 Q112 53 110 48 Z" fill="#4a5053" stroke="#000" stroke-width="3.2"/>
+  <path d="M118 40 Q142 35 165 39 Q169 41 170 43 Q144 39 116 44 Z" fill="#62686a"/>
+  <path d="M118 49 Q134 44 168 45 L166 50 Q141 49 120 52 Z" fill="#353a3d"/>
+  <path d="M124 46 Q123 49 125 51 M133 45 Q132 48 134 50 M142 44.6 Q141 48 143 50 M151 44.4 Q150 47 152 49 M160 44.5 Q159 47 161 49.5" fill="none" stroke="#000" stroke-width="1.8"/>
+</g>
+<g id="hook-returns">
+<path id="hook-return-left" d="M122 51 Q128 53 131 49 L132 44 Q132 41 135 41 Q139 41 139 45 L138 51 Q136 61 128 61 Q123 61 120 57Z" fill="#92948a" stroke="#000" stroke-width="2.6"/>
+<path id="hook-return-right" d="M152 51 Q158 53 160 49 L161 44 Q161 40 165 41 Q169 42 168 45 L167 51 Q165 61 157 61 Q152 61 150 56Z" fill="#92948a" stroke="#000" stroke-width="2.6"/>
+</g>
+</g></svg>

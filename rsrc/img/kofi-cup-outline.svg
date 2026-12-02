@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 180">
+  <defs>
+    <g stroke-linejoin="round" stroke-linecap="round" id="cup">
+      <path d="M151 69 C168 64, 184 69, 190 80 C197 92, 195 107, 186 116 C179 123, 168 126, 157 126 L156 108 C165 108, 173 105, 177 100 C181 95, 181 88, 178 84 C174 78, 166 76, 153 79 Z" />
+      <path d="M38 48 C41 43, 48 41, 57 41 L145 41 C154 41, 159 44, 161 50 L158 122 C157 133, 150 139, 139 141 C116 145, 82 145, 58 141 C47 139, 41 133, 40 123 Z" />
+      <path d="M53 42 C73 39, 126 39, 147 42 C153 43, 157 46, 157 49 C157 53, 152 55, 146 56 C119 59, 78 59, 54 56 C47 55, 43 52, 43 49 C43 46, 47 43, 53 42 Z" />
+    </g>
+  </defs>
+  <use stroke-width="18" href="#cup" fill="black" stroke="black" />
+  <use stroke-width="13" href="#cup" fill="white" stroke="white" />
+</svg>

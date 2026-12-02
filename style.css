@@ -1,3 +1,65 @@
+#desk-loading:not([hidden]) {
+	position: fixed;
+	inset: 0;
+	z-index: 2000;
+	display: grid;
+	place-items: center;
+	background: #ffffed;
+}
+
+#desk-loading canvas {
+	width: 132px;
+	height: 132px;
+}
+
+.desk-is-loading body > :is(header, main) { visibility: hidden; }
+
+/* Draw by area during the intro, using the existing scene and its stacking order. */
+.desk-is-drawing :is(
+	header > div,
+	#myOffice > :is(#desk, #shelf, #monitor, #monitor-background, #animated_macbook, #sticker, #switch,
+		#work-backpack, #tarzanne, #kofi-cup, #radio, #bnf-access, #vega-position,
+		#notepad, #ruler, #keyboard, #mouse, #christmas-tree)
+) {
+	animation: desk-zone var(--draw-duration, 590ms) var(--draw-delay, 0ms) both;
+}
+
+.desk-is-drawing #desk { --draw-duration: 660ms; }
+.desk-is-drawing :is(#monitor, #switch, #sticker) { --draw-delay: 150ms; }
+.desk-is-drawing #myOffice > #monitor-background { --draw-delay: 185ms; background-color: #232323; }
+.desk-is-drawing #animated_macbook { --draw-delay: 230ms; }
+.desk-is-drawing :is(#shelf, #work-backpack, #tarzanne, #kofi-cup) { --draw-delay: 340ms; }
+.desk-is-drawing :is(#vega-position, #radio, #bnf-access) { --draw-delay: 525ms; }
+.desk-is-drawing :is(header > div, #notepad, #ruler) { --draw-delay: 610ms; }
+.desk-is-drawing :is(#keyboard, #mouse, #christmas-tree) { --draw-delay: 710ms; }
+
+.desk-is-drawing :is(#monitor-display, #jolitube) {
+	animation: desk-screen 240ms 1200ms both;
+}
+
+.desk-is-drawing :is(#monitor-cursor-layer, #screen-light, #monitor-foot-light) { visibility: hidden; }
+
+@keyframes desk-zone {
+	0% {
+		clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0);
+		filter: url("#desk-ink");
+	}
+	50.99% { filter: url("#desk-ink"); }
+	51%, 96.99% { filter: var(--desk-marker, url("#desk-ink")); }
+	58% { clip-path: polygon(0 0, 100% 0, 100% 58%, 60% 83%, 0 100%); }
+	97% { filter: none; }
+	100% {
+		clip-path: polygon(0 0, 100% 0, 100% 100%, 60% 100%, 0 100%);
+		filter: none;
+	}
+}
+
+@keyframes desk-screen {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+
 /* ======================================================================
 	FONT-FACE (always first)
    ====================================================================== */
@@ -37,6 +99,12 @@
 		100%	{ transform: scale(1); }
 	}
 
+	@keyframes vega-dream {
+		0%, 100% { opacity: 0; transform: translate(-.1em, .1em) rotate(-8deg); }
+		20%, 55% { opacity: 1; }
+		75% { opacity: 0; transform: translate(.14em, -.14em) rotate(3deg); }
+	}
+
 /* ======================================================================
 	GENERAL
    ====================================================================== */
@@ -53,13 +121,19 @@
 			/* FRAME DIMENSIONS (office should be 16:9) */
 			--frameHeight: calc(100vh - var(--headerHeight)); /* cross product of height */
 			--frameWidth: calc((16 * (100vh - var(--headerHeight))) / 9); /* (window width - frame width) / 2 */
-			--frameMargin: max((calc(100vw - var(--frameWidth)) / 2), 0vw);
+			--office-right-extension: calc(var(--frameWidth) * .108);
+			--frameMargin: max(calc((100vw - var(--frameWidth)) / 2), 0px);
+			--office-headroom: min(var(--headerHeight), calc(var(--frameHeight) * .04));
 
 			/* CURSORS */
-			--defaultCursor:	url("rsrc/cursors/cursor-default.png"), default;
-			--onMouseCursor:	url("rsrc/cursors/cursor-pointer.png"), pointer;
-			--pointerCursor:	url("rsrc/cursors/cursor-pointer.png") 24 0, pointer;
-			--grabCursor:		url("rsrc/cursors/cursor-grab.png"), grab;
+			/* Compact fallbacks for browsers that limit cursor images near the viewport edge. */
+			--defaultCursor:	url("rsrc/cursors/cursor-default.png"), url("rsrc/cursors/small/cursor-default.png"), default;
+			--onMouseCursor:	url("rsrc/cursors/cursor-pointer.png"), url("rsrc/cursors/small/cursor-pointer.png"), pointer;
+			--pointerCursor:	url("rsrc/cursors/cursor-pointer.png") 24 0, url("rsrc/cursors/small/cursor-pointer.png") 12 0, pointer;
+			--grabCursor:		url("rsrc/cursors/cursor-grab.png"), url("rsrc/cursors/small/cursor-grab.png"), grab;
+			--zoomCursor:		url("rsrc/cursors/cursor-zoom.png"), url("rsrc/cursors/small/cursor-zoom.png"), zoom-in;
+			--penCursor:		url("rsrc/cursors/cursor-pen.png") 4 4, url("rsrc/cursors/small/cursor-pen.png") 2 2, crosshair;
+			cursor: var(--defaultCursor);
 
 			/* FONT-SIZES */
 			--font-size-s: 18px; /* 18px */
@@ -81,10 +155,9 @@
 
 		body
 		{
+			--room-background: #ffffed;
 			overflow: hidden;
-			background-color: #ffffed;
-
-			cursor: var(--defaultCursor);
+			background-color: var(--room-background);
 
 			font-family: "arnaud-cool", "comic sans ms", serif;
 			font-size: var(--font-size-s);
@@ -134,7 +207,7 @@
 					cursor: var(--pointerCursor);
 				}
 
-					header h1 a:hover
+					header h1 a:is(:hover, .mirrored-hover)
 					{ transform: scale(1.02); opacity: .8; }
 
 					header h1 a img
@@ -173,7 +246,7 @@
 					transition: all .3s ease;
 				}
 
-					header button:hover img
+					header button:is(:hover, .mirrored-hover) img
 					{ transform: scale(1.05); opacity: .8; }
 
 
@@ -185,8 +258,8 @@
 	{
 		/* Position / Dimensions */
 		position: relative;
-		top: var(--headerHeight);
-		height: var(--frameHeight);
+		top: calc(var(--headerHeight) - var(--office-headroom));
+		height: calc(var(--frameHeight) + var(--office-headroom));
 		width: 100vw;
 		/* Overflow */
 		overflow-x: auto;
@@ -197,16 +270,21 @@
 		/* Office 16:9 frame */
 		main #myOffice
 		{
+			--hover-outline: url("#object-hover-outline");
+			--monitor-screen-top: 16.35%;
+			--monitor-screen-left: 37%;
+			--monitor-screen-width: 25%;
 			/* Position / Dimensions */
 			position: absolute;
-			top: 0; left: 0;
+			top: var(--office-headroom); left: 0;
 			height: var(--frameHeight);
 			width: var(--frameWidth);
 			z-index: 1;
 			/* Marges */
 			margin-left: var(--frameMargin);
 			/* Overflow */
-			overflow: hidden;
+			/* Let Vega's Zs rise above the office into the header space. */
+			clip-path: inset(calc(-1 * var(--office-headroom)) calc(-1 * var(--office-right-extension)) 0 0);
 		}
 
 	/* --------------------------------------------------
@@ -215,66 +293,131 @@
 
 		/* COMMON */
 
-		main #myOffice img, main #myOffice video
+		main #myOffice img, main #myOffice video, main #myOffice #ruler
 		{
 			/* Position */
 			position: absolute;
 			/* Cursor */
-			cursor: url("rsrc/cursors/cursor-zoom.png"), zoom-in;
+			cursor: var(--zoomCursor);
 			/* Animation */
 			transform-origin: center;
 			transition: all .3s ease;
 		}
 			/* Z-INDEX */
-			main #myOffice img#desk	{ z-index: 8; }
+			main #myOffice img#desk	{ z-index: 8; pointer-events: none; }
 			main #myOffice img		{ z-index: 10; }
 
-			/* ANIMATIONS */
-			main #myOffice img#diploma:hover,
-			/*main #myOffice img#keyboard:hover,*/
-			main #myOffice img#mouse:hover,
-			main #myOffice #macbook:hover,
-			main #myOffice #macbook:hover + video,
-			main #myOffice #macbook:hover + #macbook_background,
-			main #myOffice img#ruler:hover,
-			/*main #myOffice img#tarzanne:hover,*/
-			main #myOffice img#sticker:hover
-			{
-				transform: scale(1.05);
-				opacity: .8;
+			body.night { --hover-outline-light-color: #b0aba4; }
+
+			.monitor-view {
+				--hover-outline-dark-opacity: .35;
+				--hover-outline-light-opacity: .55;
 			}
 
-			main #myOffice img#diploma:active,
-			/*main #myOffice img#keyboard:hover,*/
-			main #myOffice img#mouse:active,
-			main #myOffice #macbook:active,
-			main #myOffice #macbook:active + video,
-			main #myOffice #macbook:active + #macbook_background,
-			main #myOffice img#ruler:active,
-			/*main #myOffice img#tarzanne:hover,*/
-			main #myOffice img#sticker:active
-			{
-				transform: scale(1.1);
-				opacity: .6;
+			/* Keep the final hover contour on a stationary layer. */
+			main #myOffice .stationary-outline {
+				position: absolute;
+				z-index: 10;
+			}
+
+			main #myOffice .stationary-outline > :is(img, .macbook-art) {
+				transform-origin: center;
+				transition: transform .3s ease;
+			}
+
+			main #myOffice .stationary-outline > img {
+				position: static;
+				display: block;
+				height: 100%;
+				width: auto;
+				cursor: inherit;
+			}
+
+			main #myOffice .stationary-outline::before {
+				content: "";
+				position: absolute;
+				inset: var(--outline-padding, 0);
+				background: var(--outline-image) center / 100% 100% no-repeat;
+				z-index: -1;
+				transform: scale(1.05);
+				filter: var(--hover-outline);
+				pointer-events: none;
+				visibility: hidden;
+			}
+
+			main #myOffice .vector-outline::before {
+				filter: none;
+				opacity: var(--hover-outline-light-opacity, 1);
+			}
+
+			body.night main #myOffice .vector-outline::before { filter: brightness(.65) sepia(.17); }
+
+			main #myOffice .stationary-outline:is(:hover, .mirrored-hover)::before { visibility: visible; }
+			main #myOffice .stationary-outline:is(:hover, .mirrored-hover) > :is(img, .macbook-art) {
+				transform: scale(1.05);
+				will-change: transform;
+			}
+
+			main #myOffice .stationary-outline:active > :is(img, .macbook-art),
+			main #myOffice #work-backpack:active .work-backpack-body,
+			main #myOffice #ruler:active image {
+				transform: scale(1.025);
 			}
 
 
 			/* BACKGROUND */
 			
-			main #myOffice img#diploma {
-				top: 10%; left: 7%;
-				width: 20%; height: 20%;
+			main #myOffice #work-backpack {
+				position: absolute;
+				top: 51.4%; left: 87.3%;
+				width: 20.4%;
+				padding: 0;
+				border: 0;
+				background: transparent;
+				z-index: 7;
+				cursor: var(--zoomCursor);
+				/* Exclude the portion hidden behind the edge of the desk from hit testing. */
+				clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 79%, 47.5% 79%, 47.5% 76%, 0 15%);
 			}
-				.night main #myOffice img#diploma
-				{ filter: brightness(60%); }
+				main #myOffice #work-backpack svg {
+					display: block;
+					width: 100%;
+					height: auto;
+				}
 
-			main #myOffice img#sticker {
+				main #myOffice #work-backpack .work-backpack-body {
+					transform-box: view-box;
+					/* Keep the straps anchored under the fixed grip. */
+					transform-origin: 140px 51.15px;
+					transition: transform .3s ease;
+				}
+
+				main #myOffice #work-backpack:is(:hover, .mirrored-hover, :focus-visible) .work-backpack-outline {
+					visibility: visible;
+				}
+
+				main #myOffice #work-backpack:is(:hover, .mirrored-hover, :focus-visible):not(:active) .work-backpack-body
+				{ transform: scale(1.05); will-change: transform; }
+
+				.night main #myOffice #work-backpack
+				{ --backpack-ambient: brightness(60%); }
+
+				main #myOffice #work-backpack use
+				{ filter: var(--backpack-ambient, none); }
+
+				main #myOffice #work-backpack .work-backpack-outline {
+					filter: var(--hover-outline);
+					pointer-events: none;
+					visibility: hidden;
+				}
+
+			main #myOffice #sticker {
 				position: absolute;
 				top: 15%; left: 65.5%;
 				width: 7%; height: 12%;
 			}
-				.night main #myOffice img#sticker
-				{ filter: brightness(60%); }
+				main #myOffice #sticker > img { width: 100%; }
+				.night main #myOffice #sticker > img { filter: brightness(60%); }
 
 
 			main #myOffice img#switch {
@@ -309,18 +452,65 @@
 						animation-iteration-count: infinite;
 					}
 
-				main #myOffice img#vega {
+				#vega-position {
+					position: absolute;
 					top: 0.5%; left: 76%;
-					width: auto; height: 16.5%;
-
-					cursor: var(--grabCursor);
-
+					height: 16.5%;
+					aspect-ratio: 658.18 / 473.56;
+					z-index: 10;
+					pointer-events: none;
 					animation: sleepy 3.0s;
 					animation-iteration-count: infinite;
 				}
 
+				main #myOffice img#vega {
+					inset: 0;
+					width: 100%; height: 100%;
+					pointer-events: auto;
+					cursor: var(--grabCursor);
+				}
+
 					.night main #myOffice img#vega
 					{ filter: brightness(60%); }
+
+				#vega-sleep {
+					display: none;
+					position: absolute;
+					/* Start next to the outer edge of the right ear in the SVG. */
+					top: 13.5%; left: 100%;
+					z-index: 11;
+					pointer-events: none;
+					user-select: none;
+					color: #ffffed;
+					font-family: "arnaud-cool", cursive;
+					font-size: min(calc(var(--frameHeight) * .024), 24px);
+					line-height: 1;
+				}
+
+				.night #vega-sleep { display: block; }
+
+				#vega-sleep span {
+					position: absolute;
+					left: 0; top: 0;
+					scale: .68;
+					animation: vega-dream 2.8s ease-in-out infinite backwards;
+				}
+
+				#vega-sleep span:nth-child(2) {
+					left: 1.15em; top: -1.15em;
+					scale: .82;
+					animation-delay: .32s;
+				}
+
+				#vega-sleep span:nth-child(3) {
+					left: 2.3em; top: -2.3em;
+					scale: 1;
+					animation-delay: .64s;
+				}
+
+				@media (prefers-reduced-motion: reduce) {
+					#vega-sleep span { animation: none; }
+				}
 
 
 			/* DESK */
@@ -341,76 +531,223 @@
 				.night main #myOffice img#keyboard
 				{ filter: brightness(60%); }
 
-			main #myOffice img#mouse {
+			main #myOffice #mouse {
 				top: 76%; left: 67%;
 				width: auto; height: 8%;
 				cursor: var(--onMouseCursor);
+				--outline-padding: -8.244% -7.213%;
 			}
-				.night main #myOffice img#mouse
-				{ filter: brightness(60%); }
+				.night main #myOffice #mouse > img { filter: brightness(60%); }
 
-			main #myOffice img#monitor {
+			main #myOffice img#monitor,
+			#monitor-foot-light {
 				top: 14%; left: 35%;
-				width: auto; height: 46%;
-				cursor: var(--defaultCursor);
+				height: 46%;
+				pointer-events: none;
+			}
+			main #myOffice img#monitor {
+				width: auto;
+				z-index: 16;
 			}
 				.night main #myOffice img#monitor
 				{ filter: brightness(60%); }
 
+				#monitor-foot-light {
+					display: none;
+					position: absolute;
+					aspect-ratio: 641.98 / 568.01;
+					z-index: 17;
+					background: linear-gradient(177deg, transparent 90%, #262626 98%);
+					mix-blend-mode: color-dodge;
+					mask: url("rsrc/img/monitor.svg") center / contain no-repeat;
+				}
+
+				body.night #monitor-display:not([hidden]) ~ #monitor-foot-light {
+					display: block;
+				}
+
 				main #myOffice img#cursor {
-					top: 16%; left: 37%;
-					width: auto; height: 1.5%;
-					z-index: 9;
+					top: 0; left: 0;
+					width: auto; height: 6%;
+					transition: none;
 				}
 
 				#monitor-background, 
 				#monitor-display
 				{ filter: saturate(80%); }
 
-				#monitor-display {
+				:root:not(.monitor-view) body.night #monitor-display:not([hidden]),
+				:root:not(.monitor-view) body.night #monitor-display:not([hidden]) + #monitor-background {
+					filter: saturate(80%) brightness(1.12) contrast(.97);
+				}
+
+				#monitor-display,
+				#monitor-cursor-layer {
 					position: absolute;
-					top: 16.35%; left: 37%;
-					width: 25%; height: 25%;
-					z-index: 8;
+					top: var(--monitor-screen-top); left: var(--monitor-screen-left);
+					width: var(--monitor-screen-width); height: 25%;
+					z-index: 15;
 					border:none; /* iframe prevent default*/
+				}
+
+				#monitor-cursor-layer {
+					overflow: hidden;
+					pointer-events: none;
 				}
 
 				#monitor-background {
 					position: absolute;
 					top: 15.2%; left: 35.9%;
 					width: 27.3%; height: 27%;
-					z-index: 7;
-					background-color: #ffffed;
+					z-index: 14;
+					background-color: var(--room-background);
 				}
 
+				#monitor-display[hidden] + #monitor-background {
+					background-color: #232323;
+				}
+
+				#monitor-display[hidden] ~ #monitor-cursor-layer {
+					display: none;
+				}
+
+				#screen-light {
+					/* Continue the straight sections of the MacBook's two chassis edges. */
+					--macbook-light-base-left: 7.09%;
+					--macbook-light-base-right: 44.88%;
+					--macbook-beam-start-left: 16.70% 61.27%;
+					--macbook-beam-start-right: 35.17% 60.88%;
+					--macbook-overlap-start: 27.76% 61.04%;
+					--monitor-projection-left-y: 58.2%;
+					--monitor-projection-right-y: 55.8%;
+					--monitor-projection-left: 28.34%;
+					--monitor-projection-right: 70.68%;
+					display: none;
+					position: absolute;
+					inset: 0;
+					z-index: 13;
+					pointer-events: none;
+					mix-blend-mode: color-dodge;
+					/* Match the drawn top of the desk, excluding its front edge and legs. */
+					mask: url("rsrc/img/desk-top-mask.svg") left calc(var(--frameWidth) * .025) bottom 0 / 95% auto no-repeat;
+				}
+
+				body.night #screen-light {
+					display: block;
+				}
+
+				#screen-light > span {
+					position: absolute;
+					inset: 0;
+				}
+
+				#myOffice:has(> #animated_macbook:is(:hover, .mirrored-hover)) > #screen-light {
+					--macbook-light-base-left: 6.76%;
+					--macbook-light-base-right: 45.23%;
+					--macbook-beam-start-left: 16.25% 61.78%;
+					--macbook-beam-start-right: 35.64% 61.37%;
+					--macbook-overlap-start: 27.65% 61.54%;
+				}
+
+				#screen-light :is(.macbook-beam, .beam-overlap) { transition: clip-path .3s ease; }
+
+				#screen-light .macbook-beam {
+					background-color: #373737;
+					clip-path: polygon(
+						var(--macbook-beam-start-left),
+						var(--macbook-beam-start-right),
+						var(--macbook-light-base-right) 100%,
+						var(--macbook-light-base-left) 100%
+					);
+				}
+
+				#screen-light .monitor-beam {
+					background-color: #4f4f4f;
+					clip-path: polygon(
+						var(--monitor-projection-left) var(--monitor-projection-left-y),
+						var(--monitor-projection-right) var(--monitor-projection-right-y),
+						80.4% 100%,
+						19.7% 100%
+					);
+				}
+
+				#screen-light .beam-overlap {
+					background-color: #5e5e5e;
+					clip-path: polygon(
+						var(--macbook-overlap-start),
+						var(--macbook-beam-start-right),
+						var(--macbook-light-base-right) 100%,
+						19.7% 100%
+					);
+				}
+
+				#monitor-display[hidden] ~ #screen-light :is(.monitor-beam, .beam-overlap) {
+					display: none;
+				}
+
+			main #myOffice #animated_macbook {
+				position: absolute;
+				top: 38%; left: 16%;
+				height: 26%;
+				aspect-ratio: 367.34 / 273.44;
+				z-index: 12;
+				pointer-events: none;
+				--outline-padding: -3.291% -2.45%;
+			}
+
+			.macbook-art { position: absolute; inset: 0; }
 
 			main #myOffice img#macbook {
-				top: 38%; left: 16%;
-				width: auto; height: 26%;
+				inset: 0;
+				width: 100%; height: 100%;
+				z-index: 1;
+				pointer-events: auto;
 			}
 				.night main #myOffice img#macbook
 				{ filter: brightness(60%); }
 
-				#macbook_background {
-					position: absolute;
-					top: 38.5%; left: 18.1%;
-					width: 15.6%; height: 17%;
-					z-index: 9;
-					background-color: black;
-				}
+			#macbook-screen {
+				position: absolute;
+				/* The frame masks the few pixels of video extending under its bezel. */
+				inset: 5% 11% 33.5% 12%;
+				overflow: hidden;
+				background: #000;
+			}
 
-				main #myOffice video#jolitube {
-					top: 39.25%; left: 18.5%;
-					width: 15%; height: 15%;
-					z-index: 9;
-				}
+			main #myOffice :is(video#jolitube, .monitor-video-copy) {
+				position: absolute;
+				inset: 0;
+				width: 100%; height: 100%;
+				object-fit: cover;
+			}
 
-			main #myOffice img#ruler {
+			.monitor-video-copy { pointer-events: none; }
+
+			main #myOffice #ruler {
 				top: 62%; left: 33%;
 				width: auto; height: 15%;
+				z-index: 10;
+				overflow: visible;
 			}
-				.night main #myOffice img#ruler
-				{ filter: brightness(60%); }
+
+			main #myOffice #ruler .ruler-outline {
+				opacity: 0;
+				pointer-events: none;
+			}
+
+			main #myOffice #ruler :is(image, .ruler-outline) {
+				transform-box: view-box;
+				transform-origin: center;
+			}
+			main #myOffice #ruler image { transition: transform .3s ease; }
+			main #myOffice #ruler:is(:hover, .mirrored-hover):not(:active) image {
+				transform: scale(1.05);
+				will-change: transform;
+			}
+			main #myOffice #ruler:is(:hover, .mirrored-hover) .ruler-outline { transform: scale(1.05); }
+			main #myOffice #ruler:is(:hover, .mirrored-hover) .ruler-outline { opacity: var(--hover-outline-light-opacity, 1); }
+			.monitor-view #ruler .ruler-outline use { vector-effect: none; }
+			.night main #myOffice #ruler image { filter: brightness(60%); }
 
 			main #myOffice img#notepad {
 				top: 66%; left: 18%;
@@ -420,7 +757,7 @@
 				.night main #myOffice img#notepad
 				{ filter: brightness(60%); }
 
-				canvas {
+				#myPics {
 					position: absolute;
 					top: 69%; left: 20.5%;
 					width: 9.5%; height: 18%;
@@ -428,7 +765,8 @@
 					/* Style*/
 					background-color: transparent; /* transparent */
 					border: none;
-					cursor: url("rsrc/cursors/cursor-pen.png") 4 4, crosshair;
+					cursor: var(--penCursor);
+					touch-action: none;
 				}
 
 			main #myOffice img#tarzanne {
@@ -475,6 +813,10 @@
 			/* Animations */
 			transition: all .7s ease;
 		}
+
+			.monitor-view main img#jacquouille { width: 40%; }
+			.night main img#bulle { filter: brightness(.65) sepia(.17); }
+			.monitor-view main img#bulle { left: 26%; }
 
 			/* ANIMATION */
 			main img#jacquouille,
@@ -591,6 +933,11 @@
 				padding-bottom: 0px;
 			}
 
+			#content-description + p
+			{
+				margin-top: 1lh;
+			}
+
 			#content-frame a
 			{
 				cursor: var(--pointerCursor);
@@ -604,6 +951,7 @@
 
 				/*#menu a:visited { color: #d59091; }*/
 				#content-frame a:hover { opacity: .6; transform: scale(1.03); }
+				#content-description a { display: inline; }
 
 
 
@@ -642,7 +990,7 @@
 
 	body.night
 	{
-		background-color: #1C1C1C;
+		--room-background: #1c1c1c;
 	}
 
 	body.night main #myOffice img
@@ -652,7 +1000,7 @@
 
 	body.night header
 	{
-		filter: invert(100%);
+		filter: invert(100%) brightness(.65) sepia(.17);
 	}
 
 
@@ -734,38 +1082,23 @@
 		CSS GRID
 	   -------------------------------------------------- */
 
-		.row {
+		#menu .row {
 			padding-top: calc(var(--headerHeight) / 3);
-
 			display: grid;
-			grid-template-columns: repeat(3, 1fr);
-			grid-gap: 10px;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 10px clamp(10px, 2vw, 24px);
 		}
 
-			.column-1, .column-2, .column-3 {
-				padding-top: calc(var(--headerHeight) / 3);
-				grid-row: 1;
-			}
+		#menu .row > div { padding-top: calc(var(--headerHeight) / 3); }
+		#menu .row a { overflow-wrap: anywhere; max-width: 100%; }
 
-			.column-1 { grid-column: 1 / 3; }
-			.column-2 { grid-column: 2 / 3; }
-			.column-3 { grid-column: 3 / 3; }
+		@media (max-width: 768px) {
+			#menu .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		}
 
-			/* RESPONSIVE */
-
-			@media (max-width: 768px) {
-				.row { grid-template-columns: repeat(2, 1fr); }
-				.column-1 { grid-column: 1 / 2; }
-				.column-2 { grid-column: 2 / 2; }
-				.column-3 { grid-column: 1 / 2; grid-row: 2; }
-			}
-
-			@media (max-width: 576px) {
-				.row { grid-template-columns: repeat(1, 1fr); }
-				.column-1 { grid-column: 1 / 1; }
-				.column-2 { grid-column: 1 / 1; grid-row: 2; }
-				.column-3 { grid-column: 1 / 1; grid-row: 3; }
-			}
+		@media (max-width: 576px) {
+			#menu .row { grid-template-columns: minmax(0, 1fr); }
+		}
 
 
 

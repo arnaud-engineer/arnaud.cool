@@ -38,7 +38,7 @@
 		var lSite = [
 			new Site(
 				"arnaud-engineer",
-				"diploma",
+				"work-backpack",
 				"arnaud.engineer",
 				"rsrc/img/logos/arnaud-engineer.svg",
 				"<p>besoin d'un développeur web ? d'un ingénieur informatique \"touche à tout\" ? d'un profil technique mais \"pas que\" ?</p><p>Alors, n'hésite pas à visiter mon site pro, où tu trouvereras mon CV et ma carte de visite.</p>",
@@ -85,16 +85,14 @@
 
 	function menuOnOff()
 	{
-		if(app.isMenuOn === false) {
-			document.getElementById("menu").classList.add("displayed");
-			app.isMenuOn = true;
-			document.getElementsByTagName("main")[0].style.overflow = "hidden";
-		}
-		else {
-			document.getElementById("menu").classList.remove("displayed");
-			app.isMenuOn = false;
-			document.getElementsByTagName("main")[0].style.overflow = "auto";
-		}
+		setMenuOpen(!app.isMenuOn);
+	}
+
+	function setMenuOpen(open)
+	{
+		document.getElementById("menu").classList.toggle("displayed", open);
+		app.isMenuOn = open;
+		document.querySelector("main").style.overflow = open ? "hidden" : "auto";
 	}
 
 
@@ -111,6 +109,7 @@
 					document.getElementById("content-link").setAttribute("href" , lSite[i].link);
 					document.getElementById("content-link").innerHTML = "Visiter " + lSite[i].name;
 					document.getElementById("content-logo").setAttribute("src" , lSite[i].logo);
+					document.getElementById("content-logo").alt = site === "bnf-access" ? "BnF Access × EasyBnF" : "";
 					document.getElementById("content-logo").style.display = "block";
 				}
 			}
@@ -206,18 +205,37 @@
 			app.alreadyPickedCursors.push(i);
 
 			// LINK THE IMAGE
-			let defaultCursorPath = "url('rsrc/cursors/" + lStupidCursors[i] + ".png'), default";
-			let onMouseCursorPath = "url('rsrc/cursors/" + lStupidCursors[i] + ".png'), pointer";
-			if(i === 0)
-				onMouseCursorPath = "url('rsrc/cursors/cursor-pointer.png'), pointer";
+			const cursorImages = name => "url('rsrc/cursors/" + name + ".png'), url('rsrc/cursors/small/" + name + ".png')";
+			const defaultCursorPath = cursorImages(lStupidCursors[i]) + ", default";
+			const onMouseCursorPath = cursorImages(i === 0 ? "cursor-pointer" : lStupidCursors[i]) + ", pointer";
 
 			// UPDATE THE CURSOR
-			let root = document.documentElement;
-			root.style.setProperty("--defaultCursor", defaultCursorPath);
-			root.style.setProperty("--onMouseCursor", onMouseCursorPath);
+			applyCursorTheme(document, defaultCursorPath, onMouseCursorPath);
 
-			// MONITOR CURSOR
-			document.getElementById("cursor").setAttribute("src", "rsrc/cursors/" + lStupidCursors[i] + ".png");
+			syncMonitorCursor(document.getElementById("mouse"));
+		}
+
+		function applyCursorTheme(room, defaultCursor, onMouseCursor)
+		{
+			while (room) {
+				room.documentElement.style.setProperty("--defaultCursor", defaultCursor);
+				room.documentElement.style.setProperty("--onMouseCursor", onMouseCursor);
+				room = room.getElementById("monitor-display")?.contentDocument;
+			}
+		}
+
+		function monitorCursorSource(target)
+		{
+			const activeCursor = target.ownerDocument.defaultView.getComputedStyle(target).cursor;
+			const image = activeCursor.match(/^url\(["']?([^)"']+)["']?\)/)?.[1];
+			const fallback = activeCursor === "pointer" ? "cursor-pointer" : "cursor-default";
+			return new URL(image || "rsrc/cursors/" + fallback + ".png", document.baseURI).href;
+		}
+
+		function syncMonitorCursor(target, cursor = document.getElementById("cursor"))
+		{
+			const source = monitorCursorSource(target);
+			if (cursor.src !== source) cursor.src = source;
 		}
 
 
@@ -252,6 +270,7 @@
         // FUNCTION TO CALL FOR PLAYER INITIALISATION
         function initYT()
         {
+            if (tag) return;
         	try
         	{
         		// SRC : https://developers.google.com/youtube/iframe_api_reference#Getting_Started
@@ -263,8 +282,6 @@
 	            firstScriptTag = document.getElementsByTagName('script')[0];
 	            firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
-	            // Call of the YouTube API
-	            onYouTubeIframeAPIReady();
         	}
         	catch(e) { console.log(e);}
         }
@@ -284,28 +301,72 @@
 	                    index: 0,
 	                    autoplay: 0,
 	                    //encrypted-media,
+	                },
+	                events: {
+	                    onReady: onRadioReady,
+	                    onStateChange: onRadioStateChange,
+	                    onError: onRadioError,
+	                    onAutoplayBlocked: stopRadioRequest
 	                }
 	            });
-	            //player.setShuffle(true);
-	            player.setPlaybackQuality("small");
         	}
         	catch(e) { console.log(e); }
         }
 
 
-        var isPlayingRadio = false;
+        let radioRequested = false;
+        let radioReady = false;
+        let unavailableTracks = 0;
+
+        function onRadioReady(event)
+        {
+            radioReady = true;
+            if (radioRequested) event.target.playVideo();
+        }
+
+        function onRadioStateChange(event)
+        {
+            const playing = event.data === YT.PlayerState.PLAYING;
+            if (playing) unavailableTracks = 0;
+            document.getElementById("radio").classList.toggle("playing", playing && radioRequested);
+            if (event.data === YT.PlayerState.ENDED &&
+                event.target.getPlaylistIndex() === event.target.getPlaylist()?.length - 1)
+                stopRadioRequest();
+        }
+
+        function stopRadioRequest()
+        {
+            radioRequested = false;
+            unavailableTracks = 0;
+            document.getElementById("radio").classList.remove("playing");
+        }
+
+        function onRadioError(event)
+        {
+            if (!radioRequested) return;
+
+            const playlist = event.target.getPlaylist();
+            const index = event.target.getPlaylistIndex();
+            const unavailableVideo = [5, 100, 101, 150].includes(event.data);
+            if (!unavailableVideo || !playlist?.length || !Number.isInteger(index) || index < 0 ||
+                ++unavailableTracks >= playlist.length) {
+                stopRadioRequest();
+                return;
+            }
+
+            event.target.playVideoAt((index + 1) % playlist.length);
+        }
+
         function playPause()
         {
-        	if(isPlayingRadio === false) {
-        		player.playVideo();
-        		isPlayingRadio = true;
-        		document.getElementById("radio").classList.add("playing");
-        	}
-        	else {
-        		player.pauseVideo();
-        		isPlayingRadio = false;
-        		document.getElementById("radio").classList.remove("playing");
-        	}
+            if (radioRequested) {
+                stopRadioRequest();
+                if (radioReady) player.pauseVideo();
+            } else {
+                radioRequested = true;
+                if (radioReady) player.playVideo();
+                else initYT();
+            }
         }
 
 
@@ -331,16 +392,183 @@
 
 document.addEventListener('DOMContentLoaded', function(event)
 {
-	//let office = document.getElementById("myOffice");
-	document.addEventListener('mousemove', e => {
-		let cursorX = e.clientX / window.innerWidth;
-		let cursorY = e.clientY / window.innerHeight;
-		//console.log("mouse location:", e.clientX / window.innerWidth, e.clientY / window.innerHeight);
+	const office = document.getElementById("myOffice");
+	const monitor = document.getElementById("monitor-display");
+	const cursor = document.getElementById("cursor");
+	const monitorParams = new URLSearchParams(location.search);
+	const monitorDepth = Number(monitorParams.get("monitor"));
+	if (monitorDepth > 0) {
+		const outline = document.getElementById("object-hover-outline");
+		// The reflected outlines must shrink with the object, including at the innermost level.
+		outline.setAttribute("primitiveUnits", "objectBoundingBox");
+		const [outer, inner] = outline.querySelectorAll("feMorphology");
+		outer.setAttribute("radius", ".035");
+		inner.setAttribute("radius", ".022");
+	}
+	const phoneSizedScreen = matchMedia("(any-pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
+	// Hardware hints are approximate and may be absent, especially on Safari.
+	const hasHardwareHeadroom = navigator.hardwareConcurrency >= 8 && navigator.deviceMemory >= 8;
+	const singleReflection = phoneSizedScreen && !hasHardwareHeadroom;
+	let hoveredObjectId;
 
-		// 37% -> 62.4% (25.4% freedom)
-		document.getElementById("cursor").style.left = (37 + (cursorX * 100 / 4)) + "%";
-		// 17% -> 42.5% (25.5% freedom)
-		document.getElementById("cursor").style.top = (15 + (cursorY * 100 / 4)) + "%";
+	function syncMonitorHover()
+	{
+		for (let frame = monitor; frame && !frame.hidden;) {
+			const room = frame.contentDocument;
+			const previous = room?.querySelector(".mirrored-hover");
+			const replica = hoveredObjectId && room?.getElementById(hoveredObjectId);
+			if (previous && previous !== replica) previous.classList.remove("mirrored-hover");
+			replica?.classList.add("mirrored-hover");
+			frame = room?.getElementById("monitor-display");
+		}
+	}
+
+	document.addEventListener("mouseover", event => {
+		const object = event.target.closest("#animated_macbook, #christmas-tree, #menu-button, #home-link") ||
+			event.target.closest("#myOffice [id]");
+		if (hoveredObjectId === object?.id) return;
+		hoveredObjectId = object?.id;
+		syncMonitorHover();
+	});
+
+	document.addEventListener("mouseout", event => {
+		if (event.relatedTarget || !hoveredObjectId) return;
+		hoveredObjectId = undefined;
+		syncMonitorHover();
+	});
+
+	function cursorPlacement(x, y, width, height, screenCursor, followViewport = false)
+	{
+		const maxX = Math.max(0, width - screenCursor.offsetWidth);
+		const maxY = Math.max(0, height - screenCursor.offsetHeight);
+		if (followViewport) {
+			x = width ? x * maxX / width : 0;
+			y = height ? y * maxY / height : 0;
+		}
+		return {
+			screenCursor,
+			x: Math.max(0, Math.min(x, maxX)),
+			y: Math.max(0, Math.min(y, maxY))
+		};
+	}
+
+	function moveMonitorCursor({ screenCursor, x, y }, source)
+	{
+		if (screenCursor.src !== source) screenCursor.src = source;
+		const transform = "translate3d(" + x + "px, " + y + "px, 0)";
+		if (screenCursor.style.transform !== transform) screenCursor.style.transform = transform;
+	}
+
+	function mapRoomAxis(point, viewport, start, end, replicaViewport, replicaStart, replicaEnd)
+	{
+		if (point < start)
+			return point / start * Math.max(0, replicaStart);
+		if (point > end)
+			return replicaEnd + (point - end) / (viewport - end) * Math.max(0, replicaViewport - replicaEnd);
+		return replicaStart + (point - start) / (end - start) * (replicaEnd - replicaStart);
+	}
+
+	let pendingPointer;
+	let pointerFrame;
+
+	function queueMonitorPointer(event)
+	{
+		if (monitor.hidden) return;
+		pendingPointer = event;
+		pointerFrame ??= requestAnimationFrame(updateMonitorPointer);
+	}
+
+	function updateMonitorPointer()
+	{
+		pointerFrame = undefined;
+		const { target, clientX, clientY } = pendingPointer;
+		const cursorSource = monitorCursorSource(target);
+		if (target.ownerDocument !== document) {
+			moveMonitorCursor(cursorPlacement(clientX, clientY, monitor.clientWidth, monitor.clientHeight, cursor), cursorSource);
+			return;
+		}
+
+		const object = target.closest("#myOffice [id], header [id]");
+		const source = object?.getBoundingClientRect();
+		const page = document.documentElement;
+		const placements = [];
+		let officeRect;
+		let room = document;
+
+		for (let frame = monitor; frame && !frame.hidden; frame = room?.getElementById("monitor-display")) {
+			const screenCursor = room.getElementById("cursor");
+			room = frame.contentDocument;
+			const destination = object && room?.getElementById(object.id)?.getBoundingClientRect();
+			const width = frame.clientWidth;
+			const height = frame.clientHeight;
+
+			if (destination && source.width && source.height) {
+				placements.push(cursorPlacement(
+					destination.left + (clientX - source.left) / source.width * destination.width,
+					destination.top + (clientY - source.top) / source.height * destination.height,
+					width, height, screenCursor
+				));
+			} else {
+				officeRect ??= office.getBoundingClientRect();
+				const replicaOffice = room?.getElementById("myOffice")?.getBoundingClientRect();
+				placements.push(cursorPlacement(
+					mapRoomAxis(clientX, page.clientWidth, officeRect.left, officeRect.right, width, replicaOffice?.left ?? 0, replicaOffice?.right ?? width),
+					mapRoomAxis(clientY, page.clientHeight, officeRect.top, officeRect.bottom, height, replicaOffice?.top ?? 0, replicaOffice?.bottom ?? height),
+					width, height, screenCursor, true
+				));
+			}
+		}
+
+		// Read all frame geometry before updating any cursor.
+		for (const placement of placements) moveMonitorCursor(placement, cursorSource);
+	}
+
+	document.addEventListener("mousemove", queueMonitorPointer);
+
+	const jacquouille = document.getElementById("jacquouille");
+	const bubble = document.getElementById("bulle");
+	const menu = document.getElementById("menu");
+
+	function syncMonitorScene()
+	{
+		const screenDocument = monitor.contentDocument;
+		const characterInMonitor = screenDocument?.getElementById("jacquouille");
+		const bubbleInMonitor = screenDocument?.getElementById("bulle");
+		if (!characterInMonitor || !bubbleInMonitor) return;
+
+		screenDocument.documentElement.classList.add("monitor-view");
+		screenDocument.body.classList.toggle("night", document.body.classList.contains("night"));
+		const switchInMonitor = screenDocument.getElementById("switch");
+		const lightSwitch = document.getElementById("switch");
+		for (const attribute of ["src", "onclick"]) {
+			const value = lightSwitch.getAttribute(attribute);
+			if (switchInMonitor.getAttribute(attribute) !== value) switchInMonitor.setAttribute(attribute, value);
+		}
+		const bubbleSource = bubble.getAttribute("src");
+		if (bubbleInMonitor.getAttribute("src") !== bubbleSource)
+			bubbleInMonitor.setAttribute("src", bubbleSource);
+		characterInMonitor.classList.toggle("displayed", jacquouille.classList.contains("displayed"));
+		bubbleInMonitor.classList.toggle("displayed", bubble.classList.contains("displayed"));
+		const menuInMonitor = screenDocument.getElementById("menu");
+		const menuOpen = menu.classList.contains("displayed");
+		if (menuInMonitor && menuInMonitor.classList.contains("displayed") !== menuOpen)
+			monitor.contentWindow.setMenuOpen(menuOpen);
+	}
+
+	const monitorSceneObserver = new MutationObserver(syncMonitorScene);
+	monitorSceneObserver.observe(document.body, { attributeFilter: ["class"] });
+	monitorSceneObserver.observe(jacquouille, { attributeFilter: ["class"] });
+	monitorSceneObserver.observe(bubble, { attributeFilter: ["class", "src"] });
+	monitorSceneObserver.observe(menu, { attributeFilter: ["class"] });
+	syncMonitorScene();
+
+	monitor.addEventListener("load", () => {
+		syncMonitorScene();
+		if (hoveredObjectId) syncMonitorHover();
+		const theme = document.documentElement.style;
+		if (theme.getPropertyValue("--defaultCursor"))
+			applyCursorTheme(monitor.contentDocument, theme.getPropertyValue("--defaultCursor"), theme.getPropertyValue("--onMouseCursor"));
+		monitor.contentDocument?.addEventListener("mousemove", queueMonitorPointer);
 	});
 
 
@@ -360,62 +588,179 @@ document.addEventListener('DOMContentLoaded', function(event)
 
 
 
-	// Un booléen qui, lorsqu'il est vrai, indique que le déplacement de
-	// la souris entraîne un dessin sur le canevas
-	let isDrawing = false;
+	let drawingPointer;
 	let x = 0;
 	let y = 0;
 
 	const myPics = document.getElementById('myPics');
 	const context = myPics.getContext('2d');
 
-	// On récupère le décalage du canevas en x et y par rapport aux bords
-	// de la page
-	var rect = myPics.getBoundingClientRect();
+	// Render the same decoded MacBook frame in the reflections while the source is on screen.
+	const videoSource = document.getElementById("jolitube");
+	if (monitorDepth === 0 && !singleReflection &&
+		typeof videoSource.requestVideoFrameCallback === "function") {
+		let mirrors = [];
+		let sourceVisible = false;
+		let monitorVisible = false;
+		let videoFrame;
 
-	// On ajoute les gestionnaires d'évènements pour mousedown, mousemove
-	// et mouseup
-	myPics.addEventListener('mousedown', e => {
-		rect = myPics.getBoundingClientRect();
-		x = e.clientX - rect.left;
-		y = e.clientY - rect.top;
-		isDrawing = true;
-	});
+		function updateVideoMirrors() {
+			const visible = monitorVisible && !document.hidden;
+			if (visible && sourceVisible && !videoSource.paused && !videoSource.error && mirrors.length) {
+				videoFrame ??= videoSource.requestVideoFrameCallback(paintVideoMirrors);
+				return;
+			}
 
-	myPics.addEventListener('mousemove', e => {
-		if (isDrawing === true) {
-			rect = myPics.getBoundingClientRect();
-			drawLine(context, x, y, e.clientX - rect.left, e.clientY - rect.top);
-			x = e.clientX - rect.left;
-			y = e.clientY - rect.top;
+			if (videoFrame !== undefined) videoSource.cancelVideoFrameCallback(videoFrame);
+			videoFrame = undefined;
+			if (!visible) return;
+
+			for (const { video, canvas } of mirrors) {
+				if (canvas.hidden) continue;
+				if (video.readyState && Math.abs(video.currentTime - videoSource.currentTime) > .05)
+					video.currentTime = videoSource.currentTime;
+				canvas.hidden = true;
+				video.hidden = false;
+				video.play().catch(() => {});
+			}
 		}
-	});
 
-
-
-
-
-	myPics.addEventListener('mouseup', e => {
-		if (isDrawing === true) {
-			rect = myPics.getBoundingClientRect();
-			drawLine(context, x, y, e.clientX - rect.left, e.clientY - rect.top);
-			x = 0;
-			y = 0;
-			isDrawing = false;
+		function paintVideoMirrors() {
+			videoFrame = undefined;
+			const { videoWidth, videoHeight } = videoSource;
+			if (videoWidth && videoHeight) {
+				for (const { video, canvas, context } of mirrors) {
+					if (canvas.width !== videoWidth) canvas.width = videoWidth;
+					if (canvas.height !== videoHeight) canvas.height = videoHeight;
+					context.drawImage(videoSource, 0, 0);
+					if (canvas.hidden) {
+						canvas.hidden = false;
+						video.pause();
+						video.hidden = true;
+					}
+				}
+			}
+			updateVideoMirrors();
 		}
-	});
 
-	myPics.addEventListener('mouseleave', e => {
-		if (isDrawing === true) {
-			rect = myPics.getBoundingClientRect();
-			drawLine(context, x, y, e.clientX - rect.left, e.clientY - rect.top);
-			x = 0;
-			y = 0;
-			isDrawing = false;
+		monitor.addEventListener("load", () => {
+			mirrors = [];
+			for (let frame = monitor; frame && !frame.hidden;) {
+				const room = frame.contentDocument;
+				const video = room?.getElementById("jolitube");
+				if (!video) break;
+				let canvas = video.parentNode.querySelector(".monitor-video-copy");
+				if (!canvas) {
+					canvas = room.createElement("canvas");
+					canvas.className = "monitor-video-copy";
+					canvas.hidden = true;
+					canvas.setAttribute("aria-hidden", "true");
+					video.after(canvas);
+				}
+				const context = canvas.getContext("2d", { alpha: false });
+				if (context) mirrors.push({ video, canvas, context });
+				frame = room.getElementById("monitor-display");
+			}
+			updateVideoMirrors();
+		});
+
+		const videoVisibility = new IntersectionObserver(entries => {
+			for (const entry of entries) {
+				if (entry.target === videoSource) sourceVisible = entry.isIntersecting;
+				else monitorVisible = entry.isIntersecting;
+			}
+			updateVideoMirrors();
+		});
+		videoVisibility.observe(videoSource);
+		videoVisibility.observe(monitor);
+		document.addEventListener("visibilitychange", updateVideoMirrors);
+		videoSource.addEventListener("playing", updateVideoMirrors);
+		videoSource.addEventListener("pause", updateVideoMirrors);
+		videoSource.addEventListener("error", updateVideoMirrors);
+	}
+
+	let notepadFrame;
+
+	function queueNotepadSync() {
+		notepadFrame ??= requestAnimationFrame(syncMonitorNotepad);
+	}
+
+	function syncMonitorNotepad() {
+		notepadFrame = undefined;
+		if (!myPics.width || !myPics.height) return;
+		for (const replica of monitorNotepads()) {
+			if (!replica.width || !replica.height) continue;
+			const replicaContext = replica.getContext('2d');
+			replicaContext.save();
+			replicaContext.resetTransform();
+			replicaContext.clearRect(0, 0, replica.width, replica.height);
+			replicaContext.drawImage(myPics, 0, 0, replica.width, replica.height);
+			replicaContext.restore();
 		}
+	}
+
+	function* monitorNotepads() {
+		for (let frame = monitor; frame && !frame.hidden;) {
+			const screen = frame.contentDocument;
+			const replica = screen?.getElementById('myPics');
+			if (replica) yield replica;
+			frame = screen?.getElementById('monitor-display');
+		}
+	}
+
+	const notepadSizeObserver = new MutationObserver(queueNotepadSync);
+	const canvasSizeAttributes = { attributeFilter: ['width', 'height'] };
+
+	function observeMonitorNotepad() {
+		notepadSizeObserver.disconnect();
+		notepadSizeObserver.observe(myPics, canvasSizeAttributes);
+		for (const replica of monitorNotepads()) notepadSizeObserver.observe(replica, canvasSizeAttributes);
+		queueNotepadSync();
+	}
+
+	monitor.addEventListener('load', observeMonitorNotepad);
+	observeMonitorNotepad();
+
+	if (monitorDepth === 0) {
+		monitor.src = singleReflection ? "?monitor=1&single-reflection" : "?monitor=1";
+		monitor.hidden = false;
+	} else if (monitorDepth === 1 && !monitorParams.has("single-reflection")) {
+		// Each level needs a distinct URL for browsers to allow the nested frame.
+		monitor.src = "?monitor=2";
+		monitor.hidden = false;
+	}
+
+
+	myPics.addEventListener('pointerdown', event => {
+		if (drawingPointer !== undefined || event.button !== 0) return;
+		const rect = myPics.getBoundingClientRect();
+		x = event.clientX - rect.left;
+		y = event.clientY - rect.top;
+		drawingPointer = event.pointerId;
+		myPics.setPointerCapture(drawingPointer);
 	});
 
-	/* mouseleave : */
+	function drawToPointer(event) {
+		if (event.pointerId !== drawingPointer) return;
+		const rect = myPics.getBoundingClientRect();
+		const nextX = event.clientX - rect.left;
+		const nextY = event.clientY - rect.top;
+		drawLine(context, x, y, nextX, nextY);
+		x = nextX;
+		y = nextY;
+	}
+
+	function clearDrawingPointer(event) {
+		if (event.pointerId === drawingPointer) drawingPointer = undefined;
+	}
+
+	myPics.addEventListener('pointermove', drawToPointer);
+	myPics.addEventListener('pointerup', event => {
+		drawToPointer(event);
+		clearDrawingPointer(event);
+	});
+	myPics.addEventListener('pointercancel', clearDrawingPointer);
+	myPics.addEventListener('lostpointercapture', clearDrawingPointer);
 
 	function drawLine(context, x1, y1, x2, y2) {
 		context.beginPath();
@@ -425,6 +770,7 @@ document.addEventListener('DOMContentLoaded', function(event)
 		context.lineTo(x2, y2);
 		context.stroke();
 		context.closePath();
+		queueNotepadSync();
 	}
 
 
@@ -438,7 +784,7 @@ document.addEventListener('DOMContentLoaded', function(event)
 
 
 
-	initYT();
+	if (monitorDepth === 0) window.addEventListener("load", initYT, { once: true });
 
 
 

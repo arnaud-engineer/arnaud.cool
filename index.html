@@ -27,41 +27,225 @@
 			/* Shelf composition tweak for BnF Access. */
 			main #myOffice img#radio { top: 24.7%; left: 77.8%; width: 10.2%; height: 16.2%; }
 			main #myOffice #bnf-access {
-				position: absolute; top: 19.4%; left: 88.4%; width: 8.1%; height: 23.3%; z-index: 10;
-				cursor: url("rsrc/cursors/cursor-zoom.png"), zoom-in; transform-origin: center; transition: all .3s ease;
+				position: absolute; top: 22.3%; left: 88.3%; width: auto; height: 19%; z-index: 10;
+				cursor: var(--zoomCursor);
 			}
-			main #myOffice #bnf-access:hover { transform: scale(1.05); opacity: .8; }
-			main #myOffice #bnf-access:active { transform: scale(1.1); opacity: .6; }
-			body.night main #myOffice #bnf-access { filter: brightness(.3); }
-			#content-logo[src="https://bnfaccess.fr/bnf-access-icon.svg"] { max-width: 25%; }
+			body.night main #myOffice #bnf-access > img { filter: brightness(.3); }
+			#content-logo[src="rsrc/img/logos/bnf-access.svg"] { width: 272px; max-width: 90%; height: auto; }
 
 			/* Ko-fi espresso cup, continuing the bottle -> shot-glass diagonal. */
-			main #myOffice img#kofi-cup {
+			main #myOffice #kofi-cup {
 				position: absolute; top: 53%; left: 75.5%; height: 8.7%; width: auto; z-index: 12;
-				cursor: url("rsrc/cursors/cursor-zoom.png"), zoom-in; transform-origin: center; transition: all .3s ease;
+				cursor: var(--zoomCursor);
 			}
-			main #myOffice img#kofi-cup:hover { transform: scale(1.05); opacity: .8; }
-			main #myOffice img#kofi-cup:active { transform: scale(1.1); opacity: .6; }
-			body.night main #myOffice img#kofi-cup { filter: brightness(.3); }
+			body.night main #myOffice #kofi-cup > img { filter: brightness(.3); }
 			#content-logo[src="rsrc/img/logos/kofi.svg"] { max-width: 25%; }
 
 			main #myOffice #christmas-tree {
-				position: absolute; top: 46.5%; left: 39%; height: 14%; z-index: 12;
+				position: absolute; top: 46.5%; left: 39%; height: 14%; z-index: 14;
 				padding: 0; border: 0; background: transparent;
-				cursor: url("rsrc/cursors/cursor-zoom.png"), zoom-in;
+				cursor: var(--zoomCursor);
+			}
+			main #myOffice #christmas-tree img {
+				position: static; display: block; height: 100%; width: auto;
 				transition: transform .3s ease;
 			}
-			main #myOffice #christmas-tree img { position: static; display: block; height: 100%; width: auto; }
-			main #myOffice #christmas-tree:hover { transform: scale(1.05); }
+			main #myOffice #christmas-tree::before {
+				content: "";
+				position: absolute; inset: 0;
+				background: url("rsrc/img/christmas-tree-outline.svg") center / contain no-repeat;
+				z-index: -1;
+				transform: scale(1.05);
+				pointer-events: none;
+				visibility: hidden;
+				opacity: var(--hover-outline-light-opacity, 1);
+			}
+			main #myOffice #christmas-tree:is(:hover, .mirrored-hover) img {
+				transform: scale(1.05);
+				will-change: transform;
+			}
+			main #myOffice #christmas-tree:is(:hover, .mirrored-hover)::before { visibility: visible; }
+			main #myOffice #christmas-tree:active img { transform: scale(1.025); }
 			main #myOffice #christmas-tree:focus-visible { outline: 2px dashed #332822; outline-offset: 3px; }
-			body.night main #myOffice #christmas-tree { filter: brightness(.6); }
+			body.night main #myOffice #christmas-tree::before { filter: brightness(.65) sepia(.17); }
+			body.night main #myOffice #christmas-tree img { filter: brightness(.6); }
+			body.night main #myOffice:has(> #monitor-display:not([hidden])) > #christmas-tree img { filter: brightness(.87); }
 			#content-logo[src="rsrc/img/christmas-tree.svg"] { height: min(92px, 16vh); width: auto; }
 		</style>
+
+	</head>
+	<body>
+		<div id="desk-loading" role="status" aria-label="Chargement du bureau" hidden>
+			<canvas width="132" height="132" aria-hidden="true"></canvas>
+		</div>
+		<script src="loading.js"></script>
+		<svg width="0" height="0" aria-hidden="true" style="position: absolute">
+			<defs>
+				<filter id="desk-ink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+					<feColorMatrix in="SourceGraphic" type="saturate" values="0"/>
+					<feComponentTransfer>
+						<feFuncR type="linear" slope="3" intercept="-1"/>
+						<feFuncG type="linear" slope="3" intercept="-1"/>
+						<feFuncB type="linear" slope="3" intercept="-1"/>
+					</feComponentTransfer>
+					<feColorMatrix values="1 0 0 0 0   0 1 0 0 0   0 0 .929 0 0   0 0 0 1 0"/>
+				</filter>
+				<filter id="desk-marker-template" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+					<feColorMatrix in="SourceGraphic" type="saturate" values="0"/>
+					<feComponentTransfer>
+						<feFuncR type="linear" slope="3" intercept="-1"/>
+						<feFuncG type="linear" slope="3" intercept="-1"/>
+						<feFuncB type="linear" slope="3" intercept="-1"/>
+					</feComponentTransfer>
+					<feColorMatrix values="1 0 0 0 0   0 1 0 0 0   0 0 .929 0 0   0 0 0 1 0" result="ink"/>
+					<feFlood x="0" y="0" width="0" height=".37" flood-color="white" result="first-pass">
+						<animate attributeName="width" begin="indefinite" from="0" to="1" fill="freeze"/>
+					</feFlood>
+					<feFlood x="1" y=".315" width="1" height=".37" flood-color="white" result="second-pass">
+						<animate attributeName="x" begin="indefinite" from="1" to="0" fill="freeze"/>
+					</feFlood>
+					<feFlood x="0" y=".63" width="0" height=".37" flood-color="white" result="third-pass">
+						<animate attributeName="width" begin="indefinite" from="0" to="1" fill="freeze"/>
+					</feFlood>
+					<feMerge result="painted-area">
+						<feMergeNode in="first-pass"/>
+						<feMergeNode in="second-pass"/>
+						<feMergeNode in="third-pass"/>
+					</feMerge>
+					<feComposite in="ink" in2="painted-area" operator="out" result="unpainted-ink"/>
+					<feComposite in="SourceGraphic" in2="painted-area" operator="in" result="wet-color"/>
+					<feComposite in="wet-color" in2="unpainted-ink" operator="over"/>
+				</filter>
+				<filter id="object-hover-outline" x="-25%" y="-25%" width="150%" height="150%">
+					<feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="outer-mask"/>
+					<feFlood flood-color="#000" flood-opacity="var(--hover-outline-dark-opacity, 1)"/>
+					<feComposite in2="outer-mask" operator="in" result="outer-edge"/>
+					<feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="inner-mask"/>
+					<feFlood flood-color="var(--hover-outline-light-color, #fff)" flood-opacity="var(--hover-outline-light-opacity, 1)"/>
+					<feComposite in2="inner-mask" operator="in" result="inner-edge"/>
+					<feMerge>
+						<feMergeNode in="outer-edge"/>
+						<feMergeNode in="inner-edge"/>
+					</feMerge>
+				</filter>
+			</defs>
+		</svg>
+		<header><div><button id="menu-button"><img draggable="false" src="rsrc/img/hamburger-button.svg" onclick="menuOnOff();"/></button><h1><a href="#" draggable="false" id="home-link"><img draggable="false" src="rsrc/img/arnaud-cool-logo.svg" id="site-logo"/></a></h1></div></header>
+		<main>
+			<div id="myOffice">
+				<noscript>JavaScript is currently disabled on your browser, to enhanced your browsing experience you should activate it : <a href="https://www.enable-javascript.com">see how</a></noscript>
+				<button id="work-backpack" type="button" aria-label="Découvrir arnaud.engineer" onclick="displayFrame(this, 'arnaud-engineer');">
+					<svg viewBox="22 0 236 330" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">
+						<use href="rsrc/img/work-backpack.svg#wall-hooks"/>
+						<g class="work-backpack-outline" aria-hidden="true">
+							<g transform="translate(140 51.15) scale(1.05) translate(-140 -51.15)">
+								<use href="rsrc/img/work-backpack.svg#carry-straps"/>
+								<use href="rsrc/img/work-backpack.svg#backpack-shell"/>
+							</g>
+							<use href="rsrc/img/work-backpack.svg#carry-grip"/>
+						</g>
+						<g class="work-backpack-silhouette">
+							<g class="work-backpack-body">
+								<use href="rsrc/img/work-backpack.svg#carry-straps"/>
+								<use href="rsrc/img/work-backpack.svg#backpack-shell"/>
+							</g>
+							<use href="rsrc/img/work-backpack.svg#carry-grip"/>
+						</g>
+						<use href="rsrc/img/work-backpack.svg#hook-returns"/>
+					</svg>
+				</button>
+				<img draggable="false" id="switch" src="rsrc/img/switch-on.svg" onclick="setNightMode();"/>
+				<div id="sticker" class="stationary-outline" style="--outline-image: url('rsrc/img/sticker.svg')" onclick="window.open('https://github.com/arnaud-engineer');"><img draggable="false" src="rsrc/img/sticker.svg"/></div>
+				<img draggable="false" id="shelf" src="rsrc/img/shelf.svg"/>
+					<img draggable="false" id="radio" src="rsrc/img/radio.svg" onclick="playPause();"/>
+					<div id="bnf-access" class="stationary-outline" style="--outline-image: url('rsrc/img/bnf-access-books.svg')" onclick="displayFrame(this, 'bnf-access');"><img draggable="false" src="rsrc/img/bnf-access-books.svg" alt="BnF Access"/></div>
+					<div id="vega-position">
+						<img draggable="false" id="vega" src="rsrc/img/vega.svg" onclick="catPurring();"/>
+						<div id="vega-sleep" aria-hidden="true"><span>Z</span><span>Z</span><span>Z</span></div>
+					</div>
+				<img draggable="false" id="desk" src="rsrc/img/desk.svg"/>
+					<button id="christmas-tree" type="button" aria-label="Calendrier de l’Avent VHS" onclick="displayFrame(this, 'advent');" hidden>
+						<img draggable="false" src="rsrc/img/christmas-tree.svg" width="106" height="158" alt=""/>
+					</button>
+					<img draggable="false" id="keyboard" src="rsrc/img/keyboard.svg"/>
+					<div id="mouse" class="stationary-outline vector-outline" style="--outline-image: url('rsrc/img/mouse-outline.svg')" onclick="getStupidCursor();"><img draggable="false" src="rsrc/img/mouse.svg"/></div>
+					<img draggable="false" id="monitor" src="rsrc/img/monitor.svg" />
+						<iframe hidden title="screen-display" id="monitor-display"></iframe>
+						<div id="monitor-background"></div>
+						<div id="monitor-foot-light" aria-hidden="true"></div>
+						<div id="screen-light" aria-hidden="true">
+							<span class="macbook-beam"></span>
+							<span class="monitor-beam"></span>
+							<span class="beam-overlap"></span>
+						</div>
+						<div id="monitor-cursor-layer" aria-hidden="true">
+							<img draggable="false" id="cursor" src="rsrc/cursors/cursor-default.png" />
+						</div>
+					<div id="animated_macbook" class="stationary-outline vector-outline" style="--outline-image: url('rsrc/img/macbook-outline.svg')">
+						<div class="macbook-art">
+							<img draggable="false" id="macbook" src="rsrc/img/macbook.svg" onclick="displayFrame(this, 'jolitube');"/>
+							<div id="macbook-screen">
+								<video id="jolitube" autoplay loop muted playsinline><source src="rsrc/video/jolitube.mp4" type="video/mp4"></video>
+							</div>
+						</div>
+					</div>
+					<img draggable="false" id="notepad" src="rsrc/img/notepad.svg"/><canvas id="myPics" width="100%" height="100%"></canvas>
+					<svg id="ruler" viewBox="0 0 198.77 180.95" onclick="displayFrame(this, 'truesizes');">
+						<defs>
+							<path id="ruler-edge" d="M1.5 150.4 Q14 162 30.1 179.5 C69.4 141.5 106.3 105.1 141.4 70.4 L165 47 Q184 28 197.3 12.8 Q177.8 5.7 157.9 1.6 Q155.9 1.3 153.9 3.6 Q75.5 74 1.5 150.4 Z"/>
+						</defs>
+						<g class="ruler-outline" fill="none" stroke-linejoin="miter" aria-hidden="true">
+							<use href="#ruler-edge" stroke="#000" stroke-width="12" vector-effect="non-scaling-stroke"/>
+							<use href="#ruler-edge" fill="var(--hover-outline-light-color, #fff)" stroke="var(--hover-outline-light-color, #fff)" stroke-width="10" vector-effect="non-scaling-stroke"/>
+						</g>
+						<image href="rsrc/img/ruler.svg" width="198.77" height="180.95"/>
+					</svg>
+					<img draggable="false" id="tarzanne" src="rsrc/img/tarzanne.svg"/>
+					<div id="kofi-cup" class="stationary-outline vector-outline" style="--outline-image: url('rsrc/img/kofi-cup-outline.svg')" onclick="displayFrame(this, 'kofi');"><img draggable="false" src="rsrc/img/kofi-cup.svg"/></div>
+			</div>
+			<img draggable="false" id="jacquouille" src="rsrc/img/jacquouille.svg"/><img draggable="false" id="bulle" src="rsrc/img/bulle-nuit.svg"/>
+			<div id="link-presentation"><div id="link-presentation-background"></div><div id="content-frame"><div id="content-frame-text"><img draggable="false" id="content-logo"/><div id="content-description"></div><p><a id="content-link" target="_blank"></a></p></div></div></div>
+			<div id="menu">
+				<div class="full-column"><h1>À propos</h1><p>Salut ! Je m'appelle arnaud, et j'aime bien bricoler des trucs. Je suis ingénieur en informatique "touche à tout", donc ça tourne souvent autour de ça. Mais j'aime aussi beaucoup manger (donc cuisiner), le cinéma "chiant", l'histoire et la philo.</p><p>Ici, tu trouveras mes projets non-commerciaux que je fais parce que c'est cool. Mais tu peux aussi visiter mon <a href="https://arnaud.engineer" target="_blank">site pro</a>. Si tu veux du technique, tu peux directement aller sur mon <a href="https://github.com/arnaud-engineer" target="_blank">github</a>.</p><p>bisou</p></div>
+				<div class="row">
+					<div>
+						<h1>Créations</h1>
+						<ul>
+							<li><a href="https://bnfaccess.fr" target="_blank">BnF Access</a></li>
+							<li><a href="https://jolitube.com" target="_blank">JoliTube</a></li>
+							<li><a href="https://avent.arnaud.cool/" target="_blank" rel="noopener noreferrer">Calendrier de l’Avent VHS</a></li>
+							<li><a href="https://truesiz.es" target="_blank">truesiz.es</a></li>
+						</ul>
+					</div>
+					<div>
+						<h1>Contact</h1>
+						<ul>
+							<li><a href="https://github.com/arnaud-engineer" target="_blank">github</a></li>
+							<li><a href="https://bsky.app/profile/arnaud.cool" target="_blank" rel="noopener noreferrer">Bluesky</a></li>
+							<li><a href="https://mastodon.social/@arnaudPointCool" target="_blank" rel="me noopener noreferrer">Mastodon</a></li>
+							<li><a href="mailto:contact@arnaud.cool" target="_blank">contact@arnaud.cool</a></li>
+						</ul>
+					</div>
+					<div>
+						<h1>Pro</h1>
+						<ul>
+							<li><a href="https://arnaud.engineer" target="_blank">arnaud.engineer</a></li>
+							<li><a href="https://www.linkedin.com/in/nanaud/" target="_blank">LinkedIn</a></li>
+							<li><a href="mailto:contact@arnaud.engineer">contact@arnaud.engineer</a></li>
+						</ul>
+					</div>
+				</div>
+				<div class="credits">hand crafted by <a href="https://arnaud.engineer">arnaud</a> (code, drawings & font) - <a href="https://github.com/arnaud-engineer/arnaud.cool" target="_blank">sources</a> under mozilla public licence</div>
+			</div>
+		</main>
+		<div id="hiddenMedia"><div id="ytPlayerContainer"><div id="player"></div></div><audio id="cat-purring" preload="none"><source src="rsrc/sounds/cat_purring.mp3" type="audio/mpeg"></audio></div>
 		<script src="script.js"></script>
 		<script>
 			lSite.push(new Site(
-				"bnf-access", "bnf-access", "BnF Access", "https://bnfaccess.fr/bnf-access-icon.svg",
-				"<p>BnF Access est un raccourci simple vers les ressources numériques accessibles à distance avec un compte BnF.</p><p>BnF Access rassemble les bases, journaux, revues, livres et autres ressources dans une interface plus directe et personnalisable.</p>",
+				"bnf-access", "bnf-access", "BnF Access", "rsrc/img/logos/bnf-access.svg",
+				`<p>BnF Access regroupe les journaux, revues, livres et bases de données accessibles à distance avec un Pass BnF (Bibliothèque nationale de France).</p>
+				<p>À vous Le Monde, Mediapart, Courrier international, Alternatives économiques, la presse quotidienne régionale et le New York Times ! Retrouvez aussi plus de 80 000 ouvrages en libre accès, des concerts sur medici.tv et de la musique sur MusicMe.</p>
+				<p>En bonus, j’ai remis en ligne <a href="https://easybnf.fr/" target="_blank" rel="noopener noreferrer">EasyBnF</a> à son adresse historique. C’est une reprise du site créé par <a href="https://twitter.com/jeremypgn" target="_blank" rel="noopener noreferrer">@jeremypgn</a>. Ce site a permis à de nombreuses personnes de découvrir les ressources en ligne de la BnF (voir cet <a href="https://www.arretsurimages.net/articles/acces-a-la-presse-payante-les-medias-taisent-loffre-de-la-bnf" target="_blank" rel="noopener noreferrer">article d’Arrêt sur images</a>).</p>`,
 				"/img", "https://bnfaccess.fr"
 			));
 			lSite.push(new Site(
@@ -111,8 +295,10 @@
 				function resizeNotepadCanvas() {
 					const rect = canvas.getBoundingClientRect();
 					const dpr = window.devicePixelRatio || 1;
-					canvas.width = Math.round(rect.width * dpr);
-					canvas.height = Math.round(rect.height * dpr);
+					const width = Math.round(rect.width * dpr);
+					const height = Math.round(rect.height * dpr);
+					if (canvas.width !== width) canvas.width = width;
+					if (canvas.height !== height) canvas.height = height;
 					context.setTransform(dpr, 0, 0, dpr, 0, 0);
 				}
 
@@ -120,48 +306,5 @@
 				window.addEventListener('resize', resizeNotepadCanvas);
 			});
 		</script>
-	</head>
-	<body>
-		<header><div><button><img draggable="false" src="rsrc/img/hamburger-button.svg" onclick="menuOnOff();"/></button><h1><a href="#" draggable="false"><img draggable="false" src="rsrc/img/arnaud-cool-logo.svg" id="site-logo"/></a></h1></div></header>
-		<main>
-			<div id="myOffice">
-				<noscript>JavaScript is currently disabled on your browser, to enhanced your browsing experience you should activate it : <a href="https://www.enable-javascript.com">see how</a></noscript>
-				<img draggable="false" id="diploma" src="rsrc/img/diploma.svg" onclick="displayFrame(this, 'arnaud-engineer');"/>
-				<img draggable="false" id="switch" src="rsrc/img/switch-on.svg" onclick="setNightMode();"/>
-				<img draggable="false" id="sticker" src="rsrc/img/sticker.svg" onclick="window.open('https://github.com/arnaud-engineer');"/>
-				<img draggable="false" id="shelf" src="rsrc/img/shelf.svg"/>
-					<img draggable="false" id="radio" src="rsrc/img/radio.svg" onclick="playPause();"/>
-					<svg id="bnf-access" onclick="displayFrame(this, 'bnf-access');" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" preserveAspectRatio="none" role="img" aria-label="BnF Access">
-						<g fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-							<path fill="#b66d58" d="M42 84 C43 77 47 72 53 70 L120 66 C124 67 126 71 126 76 L127 268 C126 273 123 276 118 276 L51 278 C46 277 43 274 43 269 Z"/><path fill="#e8dec8" d="M53 70 L113 67 C119 67 122 70 122 74 L59 78 C56 77 54 75 53 70 Z"/><path d="M59 78 L59 268"/><path d="M66 78 C79 76 95 76 109 75"/><path d="M68 86 C81 84 95 84 109 83"/><path d="M55 260 C73 259 96 259 115 258"/>
-							<path fill="#d1b36a" d="M124 112 C125 106 128 103 133 101 L211 98 C216 99 219 102 219 107 L219 270 C218 274 215 276 211 276 L132 277 C128 276 125 273 125 269 Z"/><path fill="#eee3ca" d="M134 101 L204 99 C210 99 214 101 215 105 L141 109 C138 108 136 106 134 101 Z"/><path d="M141 109 L141 267"/><path d="M147 109 C163 107 182 107 201 106"/><path d="M148 117 C166 115 184 115 201 114"/><path d="M138 261 C158 260 184 260 206 259"/>
-							<path fill="#657d88" d="M217 139 C218 134 221 130 225 129 L303 126 C308 127 311 130 311 135 L311 270 C310 274 307 276 303 276 L225 277 C221 276 218 273 218 269 Z"/><path fill="#e7dcc4" d="M226 129 L296 127 C302 127 306 129 307 133 L233 137 C230 136 228 134 226 129 Z"/><path d="M233 137 L233 268"/><path d="M240 137 C256 135 276 135 293 134"/><path d="M240 145 C258 143 277 143 294 142"/><path d="M230 261 C251 260 277 260 299 259"/>
-						</g>
-					</svg>
-					<img draggable="false" id="vega" src="rsrc/img/vega.svg" onclick="catPurring();"/>
-				<img draggable="false" id="desk" src="rsrc/img/desk.svg"/>
-					<button id="christmas-tree" type="button" aria-label="Calendrier de l’Avent VHS" onclick="displayFrame(this, 'advent');" hidden>
-						<img draggable="false" src="rsrc/img/christmas-tree.svg" width="106" height="158" alt=""/>
-					</button>
-					<img draggable="false" id="keyboard" src="rsrc/img/keyboard.svg"/>
-					<img draggable="false" id="mouse" src="rsrc/img/mouse.svg" onclick="getStupidCursor();"/>
-					<img draggable="false" id="monitor" src="rsrc/img/monitor.svg" />
-						<img draggable="false" id="cursor" src="rsrc/cursors/cursor-default.png" />
-						<div id="monitor-background"></div><iframe src="#" title="screen-display" id="monitor-display"></iframe>
-					<div id="animated_macbook"><img draggable="false" id="macbook" src="rsrc/img/macbook.svg" onclick="displayFrame(this, 'jolitube');"/><div id="macbook_background"></div><video id="jolitube" autoplay loop muted><source src="rsrc/video/jolitube.mp4" type="video/mp4"></video></div>
-					<img draggable="false" id="notepad" src="rsrc/img/notepad.svg"/><canvas id="myPics" width="100%" height="100%"></canvas>
-					<img draggable="false" id="ruler" src="rsrc/img/ruler.svg" onclick="displayFrame(this, 'truesizes');"/>
-					<img draggable="false" id="tarzanne" src="rsrc/img/tarzanne.svg"/>
-					<img draggable="false" id="kofi-cup" src="rsrc/img/kofi-cup.svg" onclick="displayFrame(this, 'kofi');"/>
-			</div>
-			<img draggable="false" id="jacquouille" src="rsrc/img/jacquouille.svg"/><img draggable="false" id="bulle" src="rsrc/img/bulle-nuit.svg"/>
-			<div id="link-presentation"><div id="link-presentation-background"></div><div id="content-frame"><div id="content-frame-text"><img draggable="false" id="content-logo"/><p id="content-description"></p><p><a id="content-link" target="_blank"></a></p></div></div></div>
-			<div id="menu">
-				<div class="full-column"><h1>À propos</h1><p>Salut ! Je m'appelle arnaud, et j'aime bien bricoler des trucs. Je suis ingénieur en informatique "touche à tout", donc ça tourne souvent autour de ça. Mais j'aime aussi beaucoup manger (donc cuisiner), le cinéma "chiant", l'histoire et la philo.</p><p>Ici, tu trouveras mes projets non-commerciaux que je fais parce que c'est cool. Mais tu peux aussi visiter mon <a href="https://arnaud.engineer" target="_blank">site pro</a>. Si tu veux du technique, tu peux directement aller sur mon <a href="https://github.com/arnaud-engineer" target="_blank">github</a>.</p><p>bisou</p></div>
-				<div class="row"><div class="column-1"><h1>Créations</h1><ul><li><a href="https://arnaud.engineer" target="_blank">arnaud.engineer</a></li><li><a href="https://truesiz.es" target="_blank">truesiz.es</a></li><li><a href="https://jolitube.com" target="_blank">JoliTube</a></li><li><a href="https://bnfaccess.fr" target="_blank">BnF Access</a></li></ul></div><div class="column-3"><h1>Contact</h1><ul><li><a href="mailto:contact@arnaud.engineer" target="_blank">contact@arnaud.engineer</a></li><li><a href="https://github.com/arnaud-engineer" target="_blank">github</a></li><li><a href="https://www.linkedin.com/in/nanaud/" target="_blank">LinkedIn</a></li></ul></div></div>
-				<div class="credits">hand crafted by <a href="https://arnaud.engineer">arnaud</a> (code, drawings & font) - <a href="https://github.com/arnaud-engineer/arnaud.cool" target="_blank">sources</a> under mozilla public licence</div>
-			</div>
-		</main>
-		<div id="hiddenMedia"><div id="ytPlayerContainer"><div id="player"></div></div><audio id="cat-purring"><source src="rsrc/sounds/cat_purring.mp3" type="audio/mpeg"></audio></div>
 	</body>
 </html>

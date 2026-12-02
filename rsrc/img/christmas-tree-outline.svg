@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 106 158">
+  <defs>
+    <g id="tree" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m48 108 13 1-2 24-12-1Z"/>
+      <path d="M34 128q19-6 38-1l-5 22q-12 6-28 0Z"/>
+      <path d="M33 125q14 5 40-1l-1 8q-18 5-38 1Z"/>
+      <path d="M53 25Q45 44 29 56q-3 6 15 3-9 16-25 25-5 6 16 4-8 12-26 22-4 5 15 7 13 2 26-3 18 8 44 0 6-2-5-8-15-10-21-20 20 4 17-2-17-15-22-25 16 2 12-3Q57 39 53 25Z"/>
+      <path d="m52 5 4 9 10-1-7 8 3 9-9-5-8 6 2-10-7-6 9-1Z"/>
+    </g>
+  </defs>
+  <g>
+    <use href="#tree" fill="black" stroke="black" stroke-width="9.5"/>
+    <use href="#tree" fill="white" stroke="white" stroke-width="7"/>
+  </g>
+</svg>
